@@ -42,7 +42,8 @@ export default defineNuxtConfig({
   // Self-hosted at build time: no request to Google from visitors' browsers.
   fonts: {
     // Italic is loaded for accent words (.acc): no synthetic slanting. Browsers only fetch the faces actually used.
-    families: [{ name: 'Poppins', provider: 'google', weights: [300, 400, 500, 600, 700, 800], styles: ['normal', 'italic'] }],
+    // Preloaded: the three faces at the top of every page (text, buttons, titles), so the page does not move when they arrive.
+    families: [{ name: 'Poppins', provider: 'google', weights: [300, 400, 500, 600, 700, 800], styles: ['normal', 'italic'], preload: { weights: [400, 600, 800], styles: ['normal'], subsets: ['latin'] } }],
   },
 
   i18n: {

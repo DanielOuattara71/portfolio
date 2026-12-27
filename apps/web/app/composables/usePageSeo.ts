@@ -18,7 +18,8 @@ export function usePageSeo(opts: {
     const title = opts.title()
     return title ? `${title} · ${display.value.text}` : display.value.text
   })
-  const image = computed(() => opts.image?.() || `${config.public.siteUrl.replace(/\/$/, '')}/og-image.png`)
+  const ownImage = computed(() => opts.image?.() || null)
+  const image = computed(() => ownImage.value || `${config.public.siteUrl.replace(/\/$/, '')}/og-image.png`)
 
   useSeoMeta({
     title: () => opts.title(),
@@ -26,8 +27,9 @@ export function usePageSeo(opts: {
     ogTitle: () => fullTitle.value,
     ogDescription: opts.description,
     ogImage: () => image.value,
-    ogImageWidth: 1200,
-    ogImageHeight: 630,
+    // Size of /og-image.png; a project image has its own size, which we do not announce.
+    ogImageWidth: () => (ownImage.value ? undefined : 1200),
+    ogImageHeight: () => (ownImage.value ? undefined : 630),
     ogImageAlt: () => display.value.text,
     twitterTitle: () => fullTitle.value,
     twitterDescription: opts.description,

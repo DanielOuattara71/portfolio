@@ -1,6 +1,10 @@
 /* Public site only: values that are not in the design tokens shared with the admin.
    Direction: CLAUDE.md, "ONDYX, côté donnée". */
 :root {
+  /* Small data text is in Poppins too. Same fallback as the body: the token falls back to a monospace
+     font, much wider, and the page moved when Poppins arrived. */
+  --font-data: var(--font-body);
+
   /* Vertical space between home sections */
   --space-section: clamp(56px, 6.4vw, 96px);
 
