@@ -61,12 +61,12 @@
   "pages": {
     "home": {
       "title": "ONDYX",
-      "description": "ONDYX : je conçois des applications web et mobiles de bout en bout, avec l'IA et l'automatisation, et je me spécialise dans la donnée et le cloud."
+      "description": "ONDYX : je conçois des applications web et mobiles de bout en bout, avec l'IA et l'automatisation, et je me spécialise dans la donnée et le cloud."
     },
     "projects": {
       "title": "Projets",
       "route": "/Projets",
-      "description": "Études de cas : projet client, application mobile, stage et data engineering. Le contexte, l'approche et les technologies de chaque projet."
+      "description": "Études de cas : projet client, application mobile, stage et data engineering. Le contexte, l'approche et les technologies de chaque projet."
     },
     "project": {
       "title": "Étude de cas"
@@ -79,12 +79,12 @@
     "expertise": {
       "title": "Expertise et services",
       "route": "/Expertise",
-      "description": "Compétences et services : applications web et mobiles, API, données, cloud, IA et automatisation. En télétravail, pour tout type de client."
+      "description": "Compétences et services : applications web et mobiles, API, données, cloud, IA et automatisation. En télétravail, pour tout type de client."
     },
     "contact": {
       "title": "Contact",
       "route": "/Contact",
-      "description": "Un projet, une mission ou un poste ? Écrivez-moi, en français ou en anglais. Je travaille en télétravail avec des clients et des équipes du monde entier."
+      "description": "Un projet, une mission ou un poste ? Écrivez-moi, en français ou en anglais. Je travaille en télétravail avec des clients et des équipes du monde entier."
     },
     "legal": {
       "title": "Mentions légales",
@@ -203,7 +203,7 @@
     "backgroundLead": "Expérience, formation et certifications.",
     "experience": "Expérience",
     "education": "Formation",
-    "caseStudy": "Étude de cas : {name}",
+    "caseStudy": "Étude de cas : {name}",
     "portraitAlt": "Portrait",
     "certifications": "Certifications",
     "verify": "Vérifier"
@@ -219,7 +219,7 @@
     "servicesLead": "Formulés par problème résolu."
   },
   "contactPage": {
-    "lead": "Un poste, une mission ou une question ? Écrivez-moi.",
+    "lead": "Un poste, une mission ou une question ? Écrivez-moi.",
     "youAre": "Vous êtes…",
     "profiles": {
       "recruiter": "Recruteur",
@@ -255,7 +255,7 @@
       "rate": "Plusieurs messages ont été envoyés en peu de temps. Réessayez dans quelques minutes.",
       "server": "Le message n'est pas parti. Réessayez dans un instant.",
       "summaryTitle": "Il y a un problème",
-      "summaryHint": "Corrigez les champs suivants :"
+      "summaryHint": "Corrigez les champs suivants :"
     },
     "success": {
       "title": "Message envoyé.",
@@ -281,7 +281,7 @@
     "query": "query > {path} · 0 résultat"
   },
   "projectsPage": {
-    "lead": "Toutes mes réalisations : projets clients, stage, travaux de données et ce site. Chaque fiche ouvre une étude de cas détaillée."
+    "lead": "Toutes mes réalisations : projets clients, stage, travaux de données et ce site. Chaque fiche ouvre une étude de cas détaillée."
   },
   "insights": {
     "empty": "Premiers articles en préparation.",
@@ -324,7 +324,7 @@
     "galleryAlt": "Capture du projet",
     "prevImage": "Image précédente",
     "nextImage": "Image suivante",
-    "zoom": "Agrandir : {alt}",
+    "zoom": "Agrandir : {alt}",
     "counter": "{n} sur {total}",
     "close": "Fermer"
   },
@@ -351,7 +351,7 @@
     "query": "status > 503 · réessai conseillé"
   },
   "flow": {
-    "label": "Schéma : {path}",
+    "label": "Schéma : {path}",
     "and": " et ",
     "then": ", puis ",
     "to": "vers"

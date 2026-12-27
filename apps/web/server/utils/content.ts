@@ -18,7 +18,7 @@ export async function getPublishedContent(): Promise<PublishedContent> {
   inflight = (async () => {
     try {
       const base = useRuntimeConfig().public.apiBase.replace(/\/$/, '')
-      const fresh = await $fetch<PublishedContent>(`${base}/public/content`, { timeout: 8000, retry: 1 })
+      const fresh = frenchSpaces(await $fetch<PublishedContent>(`${base}/public/content`, { timeout: 8000, retry: 1 }))
       cache = { data: fresh, at: Date.now() }
       return fresh
     } catch (e) {
