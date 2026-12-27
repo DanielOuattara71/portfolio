@@ -102,6 +102,9 @@ const fields = computed(() => [
 }
 
 .image img {
+  /* Out of the flow: the image fills the cover and never stretches the card. */
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -115,7 +118,9 @@ const fields = computed(() => [
 }
 
 .tall img {
+  inset: 16px 0;
   width: auto;
+  margin-inline: auto;
   height: calc(100% - 32px);
   border-radius: var(--radius-md);
   object-fit: contain;
@@ -258,12 +263,6 @@ const fields = computed(() => [
   .wide .body {
     padding: 22px 18px;
   }
-
-  /* The image fills the height of the text beside it instead of stretching the card. */
-  .wide .image:not(.tall) img {
-    position: absolute;
-    inset: 0;
-  }
 }
 
 @media (max-width: 899px) {
@@ -275,16 +274,6 @@ const fields = computed(() => [
   .image {
     min-height: 0;
     aspect-ratio: 16 / 10;
-  }
-
-  .image img {
-    position: absolute;
-    inset: 0;
-  }
-
-  .tall img {
-    inset: 16px 0;
-    margin-inline: auto;
   }
 
   .body {
