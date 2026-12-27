@@ -13,7 +13,7 @@ type RevealEl = HTMLElement & { _reveal?: { kill: () => void } }
 const reveal: Directive<RevealEl, RevealKind | undefined> = {
   getSSRProps: () => ({}),
   mounted(el, binding) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || seenAtLoad(el)) return
     const kind = binding.value ?? 'block'
     const scrollTrigger = { trigger: el, start: 'top 85%', once: true }
 

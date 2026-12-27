@@ -14,6 +14,8 @@ const { t } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
 const site = useSite()
+/** "Disponible · télétravail" → big word, then the detail. */
+const availability = computed(() => site.availability.split(' · '))
 const lc = useLocaleCode()
 const config = useRuntimeConfig()
 const blocks = useTextBlocks()
@@ -58,6 +60,18 @@ function check(field: FieldKey): boolean {
   else delete errors[field]
   return !msg
 }
+
+// The page must not move under a click: an error line leaves as soon as the text is right (not when the
+// field loses focus), and a new one waits until the click that left the field is over.
+for (const field of ['name', 'email', 'message'] as const) {
+  watch(() => form[field], () => errors[field] && check(field))
+}
+let blurTimer: ReturnType<typeof setTimeout> | undefined
+function checkAfterClick(field: FieldKey) {
+  clearTimeout(blurTimer)
+  blurTimer = setTimeout(() => check(field), 250)
+}
+onBeforeUnmount(() => clearTimeout(blurTimer))
 
 const FIELD_IDS: Record<FieldKey, string> = { name: 'c-name', email: 'c-email', message: 'c-message', consent: 'c-consent' }
 
@@ -173,12 +187,12 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
           <div class="row">
             <div class="fld">
               <label for="c-name">{{ t('contactPage.fields.name') }}</label>
-              <input id="c-name" v-model="form.name" autocomplete="name" required :aria-invalid="!!errors.name" :aria-describedby="errors.name ? 'c-name-err' : undefined" @blur="check('name')" />
+              <input id="c-name" v-model="form.name" autocomplete="name" required :aria-invalid="!!errors.name" :aria-describedby="errors.name ? 'c-name-err' : undefined" @blur="checkAfterClick('name')" />
               <span v-if="errors.name" id="c-name-err" class="err">{{ errors.name }}</span>
             </div>
             <div class="fld">
               <label for="c-email">{{ t('contactPage.fields.email') }}</label>
-              <input id="c-email" v-model="form.email" type="email" autocomplete="email" required :aria-invalid="!!errors.email" :aria-describedby="errors.email ? 'c-email-err' : undefined" @blur="check('email')" />
+              <input id="c-email" v-model="form.email" type="email" autocomplete="email" required :aria-invalid="!!errors.email" :aria-describedby="errors.email ? 'c-email-err' : undefined" @blur="checkAfterClick('email')" />
               <span v-if="errors.email" id="c-email-err" class="err">{{ errors.email }}</span>
             </div>
           </div>
@@ -223,7 +237,7 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
 
           <div class="fld">
             <label for="c-message">{{ t('contactPage.fields.message') }}</label>
-            <textarea id="c-message" v-model="form.message" rows="6" required :aria-invalid="!!errors.message" :aria-describedby="errors.message ? 'c-message-err' : undefined" @blur="check('message')" />
+            <textarea id="c-message" v-model="form.message" rows="6" required :aria-invalid="!!errors.message" :aria-describedby="errors.message ? 'c-message-err' : undefined" @blur="checkAfterClick('message')" />
             <span v-if="errors.message" id="c-message-err" class="err">{{ errors.message }}</span>
           </div>
 
@@ -253,6 +267,11 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
       </div>
 
       <aside class="side">
+        <div class="avail">
+          <span class="lab">{{ t('contactPage.aside.availability') }}</span>
+          <p>{{ availability[0] }}</p>
+          <span v-if="availability.length > 1">{{ availability.slice(1).join(' · ') }}</span>
+        </div>
         <div v-if="site.email" class="box is-inverse">
           <span class="lab">{{ t('contactPage.aside.email') }}</span>
           <span class="em">{{ site.email }}</span>
@@ -263,10 +282,6 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
             <a v-for="l in site.links" :key="l.href" :href="l.href" target="_blank" rel="noopener">{{ l.label }}</a>
             <a v-if="site.cvUrl" :href="site.cvUrl">{{ t('cta.cv') }}</a>
           </div>
-        </div>
-        <div class="box is-inverse">
-          <span class="lab">{{ t('contactPage.aside.availability') }}</span>
-          <span>{{ site.availability }}</span>
         </div>
       </aside>
     </div>
@@ -283,13 +298,13 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 24px;
+  gap: 32px clamp(32px, 6vw, 96px);
   align-items: start;
 }
 
 form {
   display: grid;
-  gap: 18px;
+  gap: 26px;
 }
 
 .who {
@@ -300,8 +315,7 @@ form {
 
 .who legend {
   margin-bottom: 10px;
-  font: 400 12px/1.3 var(--font-data);
-  color: var(--ink-muted);
+  font: 600 15px/1.4 var(--font-body);
 }
 
 .help {
@@ -321,26 +335,28 @@ form {
   gap: 6px;
 }
 
-.fld label,
-.lab {
-  font: 400 12px/1.3 var(--font-data);
-  color: var(--ink-muted);
+.fld label:not(.consent),
+.fld .lab {
+  font: 600 15px/1.4 var(--font-body);
 }
 
 input:not([type='checkbox']),
 textarea {
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  min-height: 54px;
+  padding: 13px 18px;
+  /* A visible outline: the field must stand out from the page (WCAG 1.4.11). */
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 16px;
   background: var(--surface-raised);
   color: var(--ink);
-  font-size: 16px;
+  font-size: 17px;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
 }
 
 textarea {
   resize: vertical;
-  min-height: 140px;
+  min-height: 190px;
 }
 
 input:focus,
@@ -355,7 +371,7 @@ textarea:focus {
 }
 
 .err {
-  font: 400 12px/1.4 var(--font-data);
+  font: 500 14px/1.4 var(--font-body);
   color: #b42318;
 }
 
@@ -418,16 +434,18 @@ textarea:focus {
 .types {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .types button {
-  padding: 9px 12px;
-  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
   border-radius: var(--radius-full);
   background: var(--surface-raised);
-  font: 400 12px/1 var(--font-data);
+  font: 500 15px/1.2 var(--font-body);
   cursor: pointer;
+  transition: border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .types button[aria-pressed='true'] {
@@ -439,16 +457,17 @@ textarea:focus {
 .consent {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  font-size: 14px;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--ink-muted);
 }
 
 .consent input {
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 3px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
   accent-color: var(--ink);
 }
 
@@ -485,7 +504,42 @@ textarea:focus {
 }
 
 .box .lab {
+  font-size: 15px;
   color: var(--ink-inverse-muted);
+}
+
+/* Same card as "availability" in the presentation cards */
+.avail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(240px, 24vw, 340px);
+  padding: clamp(22px, 2.4vw, 34px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--marker);
+  color: var(--on-marker);
+  font-size: 18px;
+}
+
+.avail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 1.8px) 0 0 / 9px 9px;
+  -webkit-mask: linear-gradient(200deg, #000 5%, transparent 50%);
+  mask: linear-gradient(200deg, #000 5%, transparent 50%);
+}
+
+.avail .lab {
+  position: relative;
+  font-size: 15px;
+}
+
+.avail p {
+  margin: auto 0 6px;
+  font: 800 clamp(34px, 3.8vw, 58px)/1 var(--font-display);
+  letter-spacing: -0.045em;
 }
 
 .em {

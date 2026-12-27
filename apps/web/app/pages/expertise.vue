@@ -26,8 +26,7 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
         <template v-else>{{ t('expertisePage.lead') }}</template>
       </UiSectionTitle>
       <ul v-reveal="'stagger'" class="domains">
-        <li v-for="(d, i) in domains" :key="d.key" class="dom">
-          <span class="k" aria-hidden="true">domain_0{{ i + 1 }}</span>
+        <li v-for="d in domains" :key="d.key">
           <h2>{{ d.name }}</h2>
           <p>{{ d.description }}</p>
           <UiLevelTag :level="d.level" />
@@ -52,9 +51,9 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
                     class="skill"
                     :to="localePath({ name: 'projets', query: { q: s.stackKey } })"
                   >
-                    {{ s.name }} <span class="p">· {{ t('expertisePage.projectsUsing', { n: s.projectCount }, s.projectCount) }}</span>
+                    <UiTechIcon v-if="s.tile?.path" :tile="s.tile" />{{ s.name }} <span class="p">· {{ t('expertisePage.projectsUsing', { n: s.projectCount }, s.projectCount) }}</span>
                   </NuxtLink>
-                  <span v-else class="skill">{{ s.name }}</span>
+                  <span v-else class="skill"><UiTechIcon v-if="s.tile?.path" :tile="s.tile" />{{ s.name }}</span>
                 </li>
               </ul>
             </div>
@@ -103,53 +102,51 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
 }
 
 .domains {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.dom {
+.domains li {
   display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 10px;
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 1px var(--line);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 190px);
+  gap: 10px 32px;
+  align-items: center;
+  padding-block: clamp(20px, 2vw, 30px);
+  border-top: 1px solid var(--line);
 }
 
-.k {
-  font: 400 13px/1 var(--font-data);
+.domains li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.domains h2 {
+  font: 700 clamp(24px, 2.9vw, 42px)/1.06 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.domains p {
+  max-width: 48ch;
   color: var(--ink-muted);
 }
 
-.dom h2 {
-  font: 700 20px/1.15 var(--font-display);
-  letter-spacing: -0.02em;
-}
-
-.dom p {
-  font-size: 14px;
-  color: var(--ink-muted);
+.domains :deep(.tag) {
+  justify-self: end;
 }
 
 .matrix {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px clamp(20px, 2.6vw, 40px);
 }
 
 .mcol {
   display: grid;
   align-content: start;
-  gap: 12px;
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
 }
 
 .mcol h3 {
@@ -161,14 +158,15 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
 }
 
 .n {
-  font: 400 14px/1 var(--font-data);
+  font: 600 15px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
 .skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -176,22 +174,35 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
 
 .skill {
   display: inline-flex;
-  padding: 6px 10px;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 5px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
-  background: var(--surface-raised);
-  font: 400 14px/1.3 var(--font-data);
+  font: 500 15px/1.3 var(--font-body);
   text-decoration: none;
+  transition: border-color var(--duration-fast), background var(--duration-fast);
+}
+
+.skill:has(.ti) {
+  padding-left: 6px;
+}
+
+.skill :deep(.ti) {
+  --size: 28px;
+  border-radius: 50%;
 }
 
 a.skill:hover {
   border-color: var(--ink);
+  background: var(--surface-sunken);
 }
 
 .p {
-  margin-left: 4px;
+  font-weight: 400;
+  font-size: 14px;
   color: var(--ink-muted);
-  font-size: 13px;
 }
 
 .svc {
@@ -201,40 +212,56 @@ a.skill:hover {
 }
 
 .card {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 22px;
-  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(22px, 2.6vw, 38px);
+  border-radius: 24px;
 }
 
 .card h3 {
   margin: 0;
-  font: 700 22px/1.15 var(--font-display);
-  letter-spacing: -0.02em;
+  font: 700 clamp(24px, 2.5vw, 36px)/1.08 var(--font-display);
+  letter-spacing: -0.035em;
 }
 
-.card p,
-.card ul {
-  color: var(--ink-inverse-muted);
-  font-size: 15px;
+.card > p {
+  font: 500 17px/1.45 var(--font-body);
 }
 
 .card ul {
-  display: grid;
-  gap: 4px;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-inverse-muted);
+}
+
+.card li {
+  position: relative;
+  padding-block: 3px;
+  padding-left: 20px;
+}
+
+.card li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.9em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marker);
 }
 
 .fields {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 14px;
-  margin: 0;
-  padding-top: 12px;
+  gap: 6px 16px;
+  margin: auto 0 0;
+  padding-top: 16px;
   border-top: 1px solid var(--line-inverse);
-  font: 400 14px/1.5 var(--font-data);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .fields dt {
@@ -258,24 +285,18 @@ a.skill:hover {
 }
 
 @media (max-width: 899px) {
-  .domains {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .domains li {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .matrix {
-    grid-template-columns: 1fr;
+  .domains :deep(.tag) {
+    justify-self: start;
+    margin-top: 4px;
   }
-}
 
-@media (max-width: 759px) {
+  .matrix,
   .svc {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 559px) {
-  .domains {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

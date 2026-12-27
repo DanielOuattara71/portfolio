@@ -27,22 +27,15 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
   <div>
     <section class="wrap head">
       <UiSectionTitle tag="h1" :title="t('pages.profile.route')" />
-      <div class="intro" :class="{ solo: !site.photo }">
+      <div class="intro">
         <div class="txt">
-          <UiRichText v-reveal :paragraphs="profile.long" />
+          <UiRichText :paragraphs="profile.long" />
           <div class="actions">
             <UiButton v-if="site.cvUrl" :label="t('cta.cv')" roll-label="cv.pdf" :href="site.cvUrl" icon="↓" />
             <UiButton :label="t('cta.contact')" :to="localePath('contact')" :variant="site.cvUrl ? 'secondary' : 'primary'" />
           </div>
         </div>
-        <UiPortrait
-          v-if="site.photo"
-          v-reveal
-          class="photo"
-          :src="site.photo.src"
-          :srcset="site.photo.srcset"
-          :alt="site.photo.alt ?? t('profilePage.portraitAlt')"
-        />
+        <SectionsCardStack class="cards" />
       </div>
       <dl v-if="facts.length" v-reveal="'stagger'" class="facts">
         <div v-for="f in facts" :key="f.label" class="fact">
@@ -54,7 +47,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
 
     <section class="sec" aria-labelledby="profile-vision">
       <div class="wrap">
-        <div class="panel panel--light">
+        <div class="panel vision-panel">
           <UiSectionTitle id="profile-vision" :title="t('profilePage.vision')" />
           <p v-reveal="'lines'" class="vision">{{ profile.vision }}</p>
         </div>
@@ -74,34 +67,31 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
             <h3 v-if="bg[group].length" class="group">{{ t(`profilePage.${group}`) }}</h3>
             <ul v-reveal="'stagger'" class="timeline">
               <li v-for="item in bg[group]" :key="item.org">
-                <p class="when">
-                  <span v-if="item.period">{{ item.period }}<br /></span>{{ item.kind }}
-                </p>
-                <div class="what">
+                <div class="who">
                   <h4>{{ item.org }}</h4>
+                  <UiBadge variant="id">{{ item.kind }}</UiBadge>
+                </div>
+                <div class="what">
                   <p class="role">{{ item.role }}</p>
                   <p v-if="item.details" class="details">{{ item.details }}</p>
-                  <NuxtLink
-                    v-if="item.project"
-                    class="more"
-                    :to="localePath({ name: 'projets-slug', params: { slug: item.project.slug } })"
-                  >
+                  <NuxtLink v-if="item.project" class="more" :to="localePath({ name: 'projets-slug', params: { slug: item.project.slug } })">
                     {{ t('profilePage.caseStudy', { name: item.project.name }) }} →
                   </NuxtLink>
                 </div>
+                <p class="when">{{ item.period }}</p>
               </li>
             </ul>
           </template>
           <template v-if="certifications.length">
-            <h3 class="group">Certifications</h3>
+            <h3 class="group">{{ t('profilePage.certifications') }}</h3>
             <ul v-reveal="'stagger'" class="timeline">
               <li v-for="cert in certifications" :key="cert.name">
-                <p class="when">{{ cert.issuedOn ? cert.issuedOn.slice(0, 4) : '' }}</p>
+                <div class="who"><h4>{{ cert.name }}</h4></div>
                 <div class="what">
-                  <h4>{{ cert.name }}</h4>
                   <p class="role">{{ cert.issuer }}</p>
-                  <a v-if="cert.credentialUrl" class="more" :href="cert.credentialUrl" target="_blank" rel="noopener">Vérification ↗</a>
+                  <a v-if="cert.credentialUrl" class="more" :href="cert.credentialUrl" target="_blank" rel="noopener noreferrer">{{ t('profilePage.verify') }} ↗<span class="sr-only"> ({{ t('a11y.newTab') }})</span></a>
                 </div>
+                <p class="when">{{ cert.issuedOn ? cert.issuedOn.slice(0, 4) : '' }}</p>
               </li>
             </ul>
           </template>
@@ -120,19 +110,24 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
 
 .intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-}
-
-.intro.solo {
-  grid-template-columns: minmax(0, 68ch);
+  grid-template-columns: minmax(0, 1fr) min(330px, 27vw);
+  gap: clamp(40px, 9vw, 150px);
+  align-items: center;
+  /* Room for the cards that stick out behind the first one */
+  padding-right: 46px;
 }
 
 .txt {
   display: grid;
-  gap: 24px;
+  gap: 28px;
+  max-width: 68ch;
   font-size: 18px;
+}
+
+/* The first paragraph introduces, the others explain. */
+.txt :deep(p:first-child) {
+  font: 500 clamp(20px, 1.9vw, 27px)/1.4 var(--font-body);
+  letter-spacing: -0.01em;
 }
 
 .actions {
@@ -141,48 +136,45 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
   gap: 10px;
 }
 
-.photo {
-  max-width: 420px;
-  justify-self: end;
-  width: 100%;
-}
-
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  margin: 40px 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px 20px;
+  margin: clamp(48px, 5vw, 72px) 0 0;
 }
 
 .fact {
   display: grid;
+  align-content: start;
   gap: 6px;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--surface-sunken);
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
 }
 
 .fact dt {
-  font: 400 13px/1.2 var(--font-data);
+  font-size: 14px;
   color: var(--ink-muted);
 }
 
 .fact dd {
   margin: 0;
-  font-weight: 600;
+  font: 600 18px/1.35 var(--font-body);
+}
+
+.vision-panel {
+  background: var(--marker);
+  color: var(--on-marker);
 }
 
 .vision {
-  max-width: 34ch;
-  font: 600 clamp(22px, 2.6vw, 32px)/1.25 var(--font-display);
-  letter-spacing: -0.02em;
+  max-width: 24ch;
+  font: 700 clamp(28px, 4.2vw, 64px)/1.08 var(--font-display);
+  letter-spacing: -0.04em;
 }
 
 .group {
-  margin: 24px 0 4px;
-  font: 400 13px/1.2 var(--font-data);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  margin: 36px 0 14px;
+  font: 400 15px/1.3 var(--font-body);
   color: var(--ink-inverse-muted);
 }
 
@@ -195,54 +187,69 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
 
 .timeline > li {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 24px;
-  padding: 22px 0;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 110px);
+  gap: 12px 32px;
+  padding-block: 26px;
   border-top: 1px solid var(--line-inverse);
 }
 
-.when {
-  font: 400 14px/1.5 var(--font-data);
-  color: var(--ink-inverse-muted);
-}
-
-.what {
-  display: grid;
-  gap: 8px;
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 8px 14px;
 }
 
 h4 {
   margin: 0;
-  font: 600 24px/1.2 var(--font-display);
-  letter-spacing: -0.02em;
+  font: 700 clamp(23px, 2.8vw, 40px)/1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.what {
+  display: grid;
+  align-content: start;
+  gap: 8px;
 }
 
 .role {
-  font-size: 17px;
+  font-size: 18px;
+  line-height: 1.45;
 }
 
-.details {
+.details,
+.when {
   color: var(--ink-inverse-muted);
 }
 
+.when {
+  font-size: 15px;
+  text-align: right;
+}
+
 .what .more {
-  margin-top: 8px;
+  margin-top: 6px;
   justify-self: start;
 }
 
-@media (max-width: 759px) {
+@media (max-width: 899px) {
   .intro {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 52px;
+    padding: 0;
   }
 
-  .photo {
-    justify-self: start;
-    max-width: 320px;
+  .cards {
+    margin-right: 34px;
   }
 
   .timeline > li {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .when {
+    text-align: left;
   }
 }
 </style>

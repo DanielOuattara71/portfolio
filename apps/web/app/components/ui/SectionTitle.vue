@@ -20,7 +20,7 @@ const root = ref<HTMLElement | null>(null)
 let ctx: gsap.Context | null = null
 
 onMounted(() => {
-  if (!root.value || prefersReducedMotion()) return
+  if (!root.value || prefersReducedMotion() || seenAtLoad(root.value)) return
   const el = root.value
   ctx = gsap.context(() => {
     const trigger = { trigger: el, start: 'top 85%', once: true }
@@ -49,8 +49,8 @@ onBeforeUnmount(() => ctx?.revert())
 <style scoped>
 .st {
   position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 10px 16px;
   margin-bottom: clamp(24px, 2.8vw, 36px);
@@ -77,14 +77,15 @@ onBeforeUnmount(() => ctx?.revert())
 }
 
 .count {
-  font: 400 13px/1 var(--font-data);
+  font: 400 14px/1 var(--font-data);
+  white-space: nowrap;
   color: var(--ink-muted);
 }
 
 .lead {
   position: relative;
-  grid-column: 1 / -1;
-  max-width: 56ch;
+  flex: 0 0 100%;
+  padding-right: max(0px, 100% - 56ch);
   font-size: 18px;
   color: var(--ink-muted);
 }

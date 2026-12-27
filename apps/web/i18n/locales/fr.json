@@ -204,7 +204,9 @@
     "experience": "Expérience",
     "education": "Formation",
     "caseStudy": "Étude de cas : {name}",
-    "portraitAlt": "Portrait"
+    "portraitAlt": "Portrait",
+    "certifications": "Certifications",
+    "verify": "Vérifier"
   },
   "expertisePage": {
     "lead": "Ce que je sais faire, et à quel niveau. Chaque compétence pratiquée renvoie aux projets qui le prouvent.",

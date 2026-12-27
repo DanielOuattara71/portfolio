@@ -204,7 +204,9 @@
     "experience": "Experience",
     "education": "Education",
     "caseStudy": "Case study: {name}",
-    "portraitAlt": "Portrait"
+    "portraitAlt": "Portrait",
+    "certifications": "Certifications",
+    "verify": "Verify"
   },
   "expertisePage": {
     "lead": "What I can do, and how far I've taken it. Every skill used in projects links to the work that shows it.",

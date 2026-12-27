@@ -145,6 +145,7 @@ export function useDomains() {
 export function useSkills() {
   const content = usePublished()
   const lc = useLocaleCode()
+  const tiles = useTechTiles()
   return computed(() =>
     content.value.skills
       .filter((s) => s.doc.visible)
@@ -152,6 +153,7 @@ export function useSkills() {
         const projectCount = content.value.projects.filter((p) => p.doc.stack.includes(s.key)).length
         return {
           name: s.doc.name[lc.value],
+          tile: tiles.value.get(s.key),
           level: s.doc.level,
           projectCount,
           // Search term for "projects using this skill" (matches the stack names shown on cards).
