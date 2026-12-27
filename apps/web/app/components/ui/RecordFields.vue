@@ -22,7 +22,7 @@ const visible = computed(() => props.items.filter((item) => item.value))
   grid-template-columns: auto 1fr;
   gap: 3px 14px;
   margin: 0;
-  font: 400 11.5px/1.5 var(--font-data);
+  font: 400 14px/1.45 var(--font-data);
 }
 
 dt {

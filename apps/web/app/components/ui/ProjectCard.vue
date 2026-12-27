@@ -14,7 +14,7 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <NuxtLink class="card" :to="localePath({ name: 'projets-slug', params: { slug: project.slug } })" data-cursor="view">
+  <NuxtLink class="card" :to="localePath({ name: 'projets-slug', params: { slug: project.slug } })">
     <div class="media">
       <img v-if="project.cover" :src="project.cover" :srcset="project.coverSrcset ?? undefined" :alt="project.coverAlt ?? project.name" class="zoom" loading="lazy" decoding="async" />
       <div v-else class="zoom ph" aria-hidden="true" />

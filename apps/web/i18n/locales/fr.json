@@ -94,19 +94,6 @@
       "description": "Politique de confidentialité du site."
     }
   },
-  "intro": {
-    "hello": "Bonjour",
-    "hello2": "Hello",
-    "loading": "chargement des enregistrements",
-    "skip": "Passer"
-  },
-  "cursor": {
-    "view": "voir",
-    "drag": "glisser",
-    "open": "ouvrir",
-    "read": "lire",
-    "go": "go"
-  },
   "hero": {
     "stackLabel": "Portrait et profil. Flèches gauche et droite pour changer de carte.",
     "carousel": "carrousel",
@@ -152,19 +139,19 @@
   },
   "filters": {
     "label": "Filtrer par domaine",
-    "shortcut": "Appuie sur / pour chercher",
+    "shortcut": "Appuyez sur / pour chercher",
     "placeholder": "ex. flutter, node, pandas…"
   },
   "projects": {
     "solo": "réalisé seul",
-    "count": "[{n} enregistrement] | [{n} enregistrements]",
-    "result": "{n} / {total} enregistrements",
-    "empty": "Aucun projet ne correspond. Essaie un autre filtre ou une autre technologie."
+    "count": "[{n} projet] | [{n} projets]",
+    "result": "{n} projet sur {total} | {n} projets sur {total}",
+    "empty": "Aucun projet ne correspond. Essayez un autre filtre ou une autre technologie."
   },
   "home": {
     "projects": {
       "title": "/Projets",
-      "lead": "Du {accent} au travail de données. Filtre par domaine ou tape une technologie.",
+      "lead": "Du {accent} au travail de données. Filtrez par domaine ou tapez une technologie.",
       "leadAccent": "projet client"
     },
     "profile": {
@@ -212,7 +199,7 @@
     "experience": "Expérience",
     "education": "Formation",
     "caseStudy": "Étude de cas : {name}",
-    "portraitAlt": "Portrait (photo à fournir)"
+    "portraitAlt": "Portrait"
   },
   "expertisePage": {
     "lead": "Ce que je sais faire, et à quel niveau. Chaque compétence pratiquée renvoie aux projets qui le prouvent.",
@@ -281,7 +268,7 @@
     "building": "Page en construction. Le contenu arrive aux prochaines étapes."
   },
   "notFound": {
-    "title": "Record",
+    "title": "Page",
     "titleOutline": "introuvable.",
     "text": "Cette page n'existe pas, ou plus.",
     "query": "query > {path} · 0 résultat"
@@ -312,7 +299,7 @@
       "cloud": "Cloud",
       "project-log": "Carnet de projet"
     },
-    "noResults": "Aucun article ne correspond. Essaie un autre filtre ou une autre recherche."
+    "noResults": "Aucun article ne correspond. Essayez un autre filtre ou une autre recherche."
   },
   "case": {
     "toc": "Sommaire",
@@ -351,7 +338,7 @@
   "unavailable": {
     "title": "Service",
     "titleOutline": "indisponible.",
-    "text": "Le site est momentanément indisponible. Réessaie dans quelques minutes.",
+    "text": "Le site est momentanément indisponible. Réessayez dans quelques minutes.",
     "query": "status > 503 · réessai conseillé"
   }
 }

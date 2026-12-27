@@ -3,20 +3,17 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
 
-const isHome = computed(() => String(route.name ?? '').startsWith('index'))
-
+/** One entry = one page (docs/06-architecture.md, D4). `section` matches the start of the route name. */
 const navItems = computed(() => [
-  { key: 'home', anchor: 'home' },
-  { key: 'projects', anchor: 'home-projects' },
-  { key: 'profile', anchor: 'home-profile' },
-  { key: 'expertise', anchor: 'home-services' },
-  { key: 'contact', to: localePath('contact') },
+  { key: 'home', section: 'index', to: localePath('index') },
+  { key: 'projects', section: 'projets', to: localePath('projets') },
+  { key: 'profile', section: 'profil', to: localePath('profil') },
+  { key: 'expertise', section: 'expertise', to: localePath('expertise') },
+  { key: 'contact', section: 'contact', to: localePath('contact') },
 ])
 
 /** Route names look like "projets-slug___fr": the section is the part before the first "-" or "___". */
 const section = computed(() => String(route.name ?? '').split('___')[0]?.split('-')[0] ?? '')
-const activeAnchor = ref<string>('home')
-let sectionObserver: IntersectionObserver | null = null
 let resizeObserver: ResizeObserver | null = null
 const pillNav = ref<HTMLElement | null>(null)
 const itemRefs = new Map<string, HTMLElement>()
@@ -62,32 +59,10 @@ async function updateIndicator(animate = true) {
   indicator.ready = prevReady || animate
 }
 
-function isActive(item: { key?: string; to?: string; anchor?: string }) {
-  if (item.to) return section.value === 'contact'
-  return isHome.value && activeAnchor.value === item.anchor
-}
-
-function observeSections() {
-  if (!import.meta.client) return
-  sectionObserver?.disconnect()
-  sectionObserver = null
-  if (!isHome.value) {
-    activeAnchor.value = 'home'
-    return
-  }
-  const ids = navItems.value.flatMap((i) => (i.anchor ? [i.anchor] : []))
-  const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
-  if (!els.length) return
-  sectionObserver = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) activeAnchor.value = e.target.id
-      }
-    },
-    { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
-  )
-  for (const el of els) sectionObserver.observe(el)
-}
+type NavItem = { section: string; to: string }
+const isActive = (item: NavItem) => section.value === item.section
+/** "page" on the page itself, "true" on a page below it (a case study under Projects). */
+const current = (item: NavItem) => (route.path === item.to ? 'page' : isActive(item) ? 'true' : undefined)
 
 const menuOpen = ref(false)
 const menuButton = ref<HTMLButtonElement | null>(null)
@@ -108,27 +83,16 @@ function closeMenu(returnFocus = false) {
 
 watch(
   () => route.fullPath,
-  async () => {
+  () => {
     closeMenu()
-    if (import.meta.client) {
-      await nextTick()
-      observeSections()
-      await updateIndicator()
-    }
+    updateIndicator()
   },
 )
 
-watch([activeAnchor, isHome, section], () => updateIndicator())
-
-async function onAnchorClick(anchor: string, e: MouseEvent) {
+/** Already on the page: the link goes back to the top instead of doing nothing. */
+function onNavClick(item: NavItem) {
   closeMenu()
-  activeAnchor.value = anchor
-  if (!isHome.value) return // let NuxtLink navigate to home#anchor
-  e.preventDefault()
-  const el = document.getElementById(anchor)
-  if (!el) return
-  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'auto', block: 'start' })
-  history.replaceState(history.state, '', `#${anchor}`)
+  if (route.path === item.to) window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
 }
 
 // Hide on scroll down, show on scroll up (motion M-06). Never hidden while focused or with the menu open.
@@ -150,8 +114,6 @@ onMounted(async () => {
   lastY = window.scrollY
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
-  await nextTick()
-  observeSections()
   await updateIndicator(false)
   requestAnimationFrame(() => { indicator.ready = true })
   if (pillNav.value && 'ResizeObserver' in window) {
@@ -162,7 +124,6 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
-  sectionObserver?.disconnect()
   resizeObserver?.disconnect()
 })
 </script>
@@ -182,9 +143,9 @@ onBeforeUnmount(() => {
             v-for="item in navItems"
             :key="item.key"
             :ref="(el) => setItemRef(item.key, el)"
-            :to="item.to ?? { path: localePath('index'), hash: `#${item.anchor}` }"
-            :aria-current="isActive(item) ? (item.to ? 'page' : 'true') : undefined"
-            @click="item.anchor ? onAnchorClick(item.anchor, $event) : closeMenu()"
+            :to="item.to"
+            :aria-current="current(item)"
+            @click="onNavClick(item)"
           >
             {{ t(`nav.${item.key}`) }}
           </NuxtLink>
@@ -218,9 +179,9 @@ onBeforeUnmount(() => {
         <NuxtLink
           v-for="item in navItems"
           :key="item.key"
-          :to="item.to ?? { path: localePath('index'), hash: `#${item.anchor}` }"
-          :aria-current="isActive(item) ? (item.to ? 'page' : 'true') : undefined"
-          @click="item.anchor ? onAnchorClick(item.anchor, $event) : closeMenu()"
+          :to="item.to"
+          :aria-current="current(item)"
+          @click="onNavClick(item)"
         >
           {{ t(`nav.${item.key}`) }}
         </NuxtLink>

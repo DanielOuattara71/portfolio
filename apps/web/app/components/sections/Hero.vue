@@ -12,7 +12,6 @@ const localePath = useLocalePath()
 const { homeTo } = useHomeAnchor()
 const site = useSite()
 const content = useHomeContent()
-const introDone = useIntroDone()
 
 const root = ref<HTMLElement | null>(null)
 const display = useDisplayName()
@@ -43,8 +42,7 @@ function play() {
       onComplete: () => lines.revert(),
     })
 
-    tl.from('.rec', { opacity: 0, duration: duration.base }, 0)
-      .from('.word > span', { yPercent: 110, duration: 0.9, stagger: mobile ? 0.05 : 0.08 }, 0)
+    tl.from('.word > span', { yPercent: 110, duration: 0.9, stagger: mobile ? 0.05 : 0.08 }, 0)
 
     if (mobile) {
       tl.from('.stack', { opacity: 0, y: 24, duration: duration.slow }, 0.2)
@@ -72,22 +70,10 @@ function play() {
       .from('.actions > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.06, clearProps: 'transform' }, 0.45)
       .from('.stats > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.06 }, 0.55)
       .from('.ctl', { opacity: 0, duration: duration.base }, 0.6)
-      .from('.rbadge', { scale: 0, rotate: -90, duration: 0.6 }, 0.7)
   }, el)
 }
 
-onMounted(() => {
-  if (introDone.value) play()
-  else {
-    // Hide immediately (already hidden by CSS when JS boots in time), then wait for the intro.
-    const stop = watch(introDone, (done) => {
-      if (done) {
-        stop()
-        play()
-      }
-    })
-  }
-})
+onMounted(play)
 
 onBeforeUnmount(() => ctx?.revert())
 </script>
@@ -156,19 +142,6 @@ onBeforeUnmount(() => ctx?.revert())
   padding-block: 18px 40px;
 }
 
-.rec {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-  font: 400 11px/1.4 var(--font-data);
-  color: var(--ink-muted);
-}
-
 .name {
   position: relative;
   z-index: 1;
@@ -216,7 +189,7 @@ onBeforeUnmount(() => ctx?.revert())
 }
 
 .eyebrow {
-  font: 400 11px/1.4 var(--font-data);
+  font: 400 13px/1.4 var(--font-data);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-muted);

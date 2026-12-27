@@ -11,11 +11,11 @@ withDefaults(defineProps<{ variant?: 'default' | 'id' | 'kind' }>(), { variant: 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 9px;
+  padding: 5px 11px;
   border-radius: var(--radius-full);
   background: var(--surface-raised);
   color: var(--ink);
-  font: 400 11px/1.4 var(--font-data);
+  font: 500 13px/1.3 var(--font-data);
 }
 
 .badge--id,
@@ -25,6 +25,6 @@ withDefaults(defineProps<{ variant?: 'default' | 'id' | 'kind' }>(), { variant: 
 }
 
 .badge--kind {
-  padding: 2px 8px;
+  padding: 4px 10px;
 }
 </style>

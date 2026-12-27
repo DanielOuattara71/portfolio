@@ -104,7 +104,7 @@ ul {
 .ti.txt {
   background: var(--surface-inverse);
   color: var(--marker);
-  font: 700 11px/1.05 var(--font-data);
+  font: 700 12px/1.05 var(--font-data);
   text-align: center;
   white-space: pre-line;
 }

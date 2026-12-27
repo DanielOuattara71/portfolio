@@ -94,19 +94,6 @@
       "description": "Privacy policy for this site."
     }
   },
-  "intro": {
-    "hello": "Bonjour",
-    "hello2": "Hello",
-    "loading": "loading records",
-    "skip": "Skip"
-  },
-  "cursor": {
-    "view": "view",
-    "drag": "drag",
-    "open": "open",
-    "read": "read",
-    "go": "go"
-  },
   "hero": {
     "stackLabel": "Portrait and profile. Use left and right arrows to change card.",
     "carousel": "carousel",
@@ -157,8 +144,8 @@
   },
   "projects": {
     "solo": "built solo",
-    "count": "[{n} record] | [{n} records]",
-    "result": "{n} / {total} records",
+    "count": "[{n} project] | [{n} projects]",
+    "result": "{n} project of {total} | {n} projects of {total}",
     "empty": "No project matches. Try another filter or technology."
   },
   "home": {
@@ -212,7 +199,7 @@
     "experience": "Experience",
     "education": "Education",
     "caseStudy": "Case study: {name}",
-    "portraitAlt": "Portrait (photo coming)"
+    "portraitAlt": "Portrait"
   },
   "expertisePage": {
     "lead": "What I can do, and how far I've taken it. Every skill used in projects links to the work that shows it.",
@@ -281,7 +268,7 @@
     "building": "Page under construction. Content arrives in the next steps."
   },
   "notFound": {
-    "title": "Record",
+    "title": "Page",
     "titleOutline": "not found.",
     "text": "This page doesn't exist, or no longer does.",
     "query": "query > {path} · 0 results"

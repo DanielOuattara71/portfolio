@@ -96,7 +96,7 @@ const apLead = computed(() => blocks.value.introApproach?.lead ?? null)
 }
 
 .no {
-  font: 600 11px/1 var(--font-data);
+  font: 600 13px/1 var(--font-data);
   letter-spacing: 0.08em;
   color: var(--ink-muted);
 }

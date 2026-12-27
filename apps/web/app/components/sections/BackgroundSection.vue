@@ -13,7 +13,7 @@ const bgLeadText = computed(() => (bgLead.value ?? []).map((s) => s.text).join('
   <section class="sec" aria-labelledby="home-background">
     <div class="wrap">
       <div class="panel is-inverse">
-        <UiSectionTitle id="home-background" :title="bgTitle" ghost="Background">
+        <UiSectionTitle id="home-background" :title="bgTitle">
           <template v-if="bgLead"><template v-for="(seg, i) in bgLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></template>
           <template v-else>{{ t('home.background.lead') }}</template>
         </UiSectionTitle>
@@ -61,7 +61,7 @@ const bgLeadText = computed(() => (bgLead.value ?? []).map((s) => s.text).join('
 }
 
 .date {
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   text-align: right;
 }
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /** Temporary page shell used while each page is being built (Prompts 13 to 16). */
-defineProps<{ title: string; ghost?: string; detail?: string }>()
+defineProps<{ title: string; detail?: string }>()
 const { t } = useI18n()
 </script>
 
 <template>
   <section class="wrap stub">
-    <UiSectionTitle tag="h1" :title="title" :ghost="ghost">
+    <UiSectionTitle tag="h1" :title="title">
       {{ t('placeholder.building') }}
     </UiSectionTitle>
     <p v-if="detail" class="mono muted detail">{{ detail }}</p>

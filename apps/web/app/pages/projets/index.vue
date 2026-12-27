@@ -18,7 +18,6 @@ usePageSeo({ title: () => blocks.value.seoProjects?.title ?? t('pages.projects.t
         tag="h1"
         :title="t('pages.projects.route')"
         :count="t('projects.count', { n: projects.length }, projects.length)"
-        ghost="Records"
       >
         <template v-if="pageLead"><template v-for="(seg, i) in pageLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></template>
         <template v-else>{{ t('projectsPage.lead') }}</template>
@@ -38,7 +37,7 @@ usePageSeo({ title: () => blocks.value.seoProjects?.title ?? t('pages.projects.t
       />
     </div>
     <p v-if="count === 0" class="empty">{{ t('projects.empty') }}</p>
-    <p class="count" aria-live="polite">{{ t('projects.result', { n: count, total: projects.length }) }}</p>
+    <p class="count" aria-live="polite">{{ t('projects.result', { n: count, total: projects.length }, count) }}</p>
   </section>
 </template>
 
@@ -73,13 +72,13 @@ usePageSeo({ title: () => blocks.value.seoProjects?.title ?? t('pages.projects.t
   border: 1px dashed var(--line);
   border-radius: var(--radius-lg);
   text-align: center;
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 15px/1.5 var(--font-data);
   color: var(--ink-muted);
 }
 
 .count {
   margin-top: 14px;
-  font: 400 11px/1 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   color: var(--ink-muted);
 }
 

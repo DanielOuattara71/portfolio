@@ -21,7 +21,7 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
 <template>
   <div>
     <section class="wrap head">
-      <UiSectionTitle tag="h1" :title="t('pages.expertise.route')" :count="t('expertisePage.domainsCount', { n: domains.length })" ghost="Expertise">
+      <UiSectionTitle tag="h1" :title="t('pages.expertise.route')" :count="t('expertisePage.domainsCount', { n: domains.length })">
         <template v-if="expLead"><template v-for="(seg, i) in expLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></template>
         <template v-else>{{ t('expertisePage.lead') }}</template>
       </UiSectionTitle>
@@ -38,7 +38,7 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
     <section class="sec" aria-labelledby="exp-skills">
       <div class="wrap">
         <div class="panel panel--light">
-          <UiSectionTitle id="exp-skills" :title="t('expertisePage.skills')" :count="t('expertisePage.skillsCount')" ghost="Skills">
+          <UiSectionTitle id="exp-skills" :title="t('expertisePage.skills')" :count="t('expertisePage.skillsCount')">
             <template v-if="skillsLead"><template v-for="(seg, i) in skillsLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></template>
             <template v-else>{{ t('expertisePage.skillsLead') }}</template>
           </UiSectionTitle>
@@ -123,7 +123,7 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
 }
 
 .k {
-  font: 400 11px/1 var(--font-data);
+  font: 400 13px/1 var(--font-data);
   color: var(--ink-muted);
 }
 
@@ -161,7 +161,7 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
 }
 
 .n {
-  font: 400 12px/1 var(--font-data);
+  font: 400 14px/1 var(--font-data);
   color: var(--ink-muted);
 }
 
@@ -180,7 +180,7 @@ usePageSeo({ title: () => blocks.value.seoExpertise?.title ?? t('pages.expertise
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   background: var(--surface-raised);
-  font: 400 12px/1.3 var(--font-data);
+  font: 400 14px/1.3 var(--font-data);
   text-decoration: none;
 }
 
@@ -191,7 +191,7 @@ a.skill:hover {
 .p {
   margin-left: 4px;
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .svc {
@@ -234,7 +234,7 @@ a.skill:hover {
   margin: 0;
   padding-top: 12px;
   border-top: 1px solid var(--line-inverse);
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 14px/1.5 var(--font-data);
 }
 
 .fields dt {

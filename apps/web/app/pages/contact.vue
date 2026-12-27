@@ -130,7 +130,7 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
 
 <template>
   <section class="wrap page">
-    <UiSectionTitle tag="h1" :title="t('pages.contact.route')" ghost="Contact">
+    <UiSectionTitle tag="h1" :title="t('pages.contact.route')">
       <template v-if="contactLead"><template v-for="(seg, i) in contactLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></template>
       <template v-else>{{ t('contactPage.lead') }}</template>
     </UiSectionTitle>

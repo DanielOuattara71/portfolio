@@ -187,6 +187,17 @@ export function useRedirectFor(slug: string, lc: Locale): ComputedRef<string | n
   })
 }
 
+/** On a case study: the address of the same project in each language (slugs differ). Null elsewhere. */
+export function useProjectAlternates() {
+  const published = useState<PublishedContent | null>('published-content')
+  const route = useRoute()
+  return computed(() => {
+    if (!String(route.name ?? '').startsWith('projets-slug')) return null
+    const s = String(route.params.slug)
+    return published.value?.projects.find((p) => p.doc.slug.fr === s || p.doc.slug.en === s)?.doc.slug ?? null
+  })
+}
+
 export function useProjectBySlug(slug: Ref<string> | string) {
   const content = usePublished()
   const lc = useLocaleCode()

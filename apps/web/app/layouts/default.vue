@@ -4,9 +4,7 @@
       <span class="ondyx-bar-label" aria-hidden="true">ONDYX</span>
     </NuxtLoadingIndicator>
     <LayoutSkipLink />
-    <LayoutIntro />
     <LayoutCurtain />
-    <LayoutCursor />
     <div class="grain" aria-hidden="true" />
     <LayoutNavBar />
     <main id="main" tabindex="-1">
@@ -38,7 +36,7 @@ main {
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font: 800 10px/1 var(--font-display);
+  font: 800 12px/1 var(--font-display);
   letter-spacing: 0.3em;
   color: var(--on-marker);
 }

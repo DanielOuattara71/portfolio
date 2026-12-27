@@ -13,9 +13,9 @@ const { t } = useI18n()
 <style scoped>
 .tag {
   display: inline-flex;
-  padding: 4px 9px;
+  padding: 5px 11px;
   border-radius: var(--radius-full);
-  font: 400 11px/1.3 var(--font-data);
+  font: 400 13px/1.3 var(--font-data);
   white-space: nowrap;
 }
 

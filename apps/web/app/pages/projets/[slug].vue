@@ -40,9 +40,24 @@ if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Record not found', fatal: false })
 }
 
+// One address per language: hreflang points to the translated slug, and the other language's slug
+// (/en/projects/gestion-de-livraison) redirects to the right one instead of answering as a copy.
+const slugs = useProjectAlternates().value
+if (slugs) useSetI18nParams()({ fr: { slug: slugs.fr }, en: { slug: slugs.en } })
+if (!previewToken && project.value.slug !== slug.value) {
+  await navigateTo(localePath({ name: 'projets-slug', params: { slug: project.value.slug } }), { redirectCode: 301, replace: true })
+}
+
 const showPh = useShowPlaceholders()
 const c = computed(() => project.value!.caseStudy)
 const next = computed(() => project.value!.next)
+
+/** Context badge, unless it repeats the project type ("ce site · en cours" twice). */
+const contextLabel = computed(() => {
+  const p = project.value!
+  const label = p.context ? t(`ctx.${p.context}`) : null
+  return label && !p.kind.toLowerCase().startsWith(label.toLowerCase()) ? label : null
+})
 
 const facts = computed(() =>
   [
@@ -178,7 +193,7 @@ usePageSeo({
       <div class="badges">
         <UiBadge variant="id">{{ project.id }}</UiBadge>
         <UiBadge>{{ project.kind }}</UiBadge>
-        <UiBadge v-if="project.context">{{ t(`ctx.${project.context}`) }}</UiBadge>
+        <UiBadge v-if="contextLabel">{{ contextLabel }}</UiBadge>
         <UiBadge v-if="project.solo">{{ t('projects.solo') }}</UiBadge>
       </div>
       <h1 class="name">{{ project.name }}</h1>
@@ -319,7 +334,6 @@ usePageSeo({
       v-if="next"
       class="wrap next is-inverse"
       :to="localePath({ name: 'projets-slug', params: { slug: next.slug } })"
-      data-cursor="open"
     >
       <span class="next-label">{{ t('case.next') }}</span>
       <span class="next-name">{{ next.name }}</span>
@@ -368,7 +382,7 @@ usePageSeo({
 }
 
 .shot-cap {
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   color: var(--ink-muted);
 }
 
@@ -376,7 +390,7 @@ usePageSeo({
   display: inline-flex;
   margin-bottom: 10px;
   padding-block: 8px;
-  font: 400 12px/1 var(--font-data);
+  font: 400 14px/1 var(--font-data);
   color: var(--ink-muted);
   text-decoration: none;
 }
@@ -424,7 +438,7 @@ usePageSeo({
   padding: 10px 16px;
   border: 1px dashed var(--line);
   border-radius: var(--radius-full);
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   color: var(--ink-muted);
 }
 
@@ -452,7 +466,7 @@ usePageSeo({
   padding: 24px;
   background: repeating-linear-gradient(135deg, var(--placeholder) 0 10px, var(--surface-sunken) 10px 20px);
   color: var(--ink-muted);
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   text-align: center;
 }
 
@@ -471,7 +485,7 @@ usePageSeo({
 
 .toc-title {
   margin: 0 0 10px;
-  font: 400 11px/1 var(--font-data);
+  font: 400 13px/1 var(--font-data);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -555,7 +569,7 @@ td {
 }
 
 thead th {
-  font: 400 11px/1.3 var(--font-data);
+  font: 400 13px/1.3 var(--font-data);
   color: var(--ink-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -610,7 +624,7 @@ tbody th {
 }
 
 .next-label {
-  font: 400 11px/1 var(--font-data);
+  font: 400 13px/1 var(--font-data);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-inverse-muted);
@@ -662,7 +676,7 @@ tbody th {
 
 .progress span {
   position: relative;
-  font: 500 10px/1 var(--font-data);
+  font: 500 12px/1 var(--font-data);
 }
 
 .lightbox {
@@ -753,11 +767,9 @@ tbody th {
     grid-template-columns: 1fr;
   }
 
+  /* It covered the text on phones; the scroll bar already gives the position there. */
   .progress {
-    width: 42px;
-    height: 42px;
-    right: 12px;
-    bottom: 12px;
+    display: none;
   }
 }
 </style>

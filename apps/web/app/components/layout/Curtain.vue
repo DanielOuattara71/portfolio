@@ -5,7 +5,7 @@
 <template>
   <div id="curtain" class="curtain" aria-hidden="true">
     <div class="route-wrap">
-      <span id="curtain-route" class="route" />
+      <span id="curtain-name" class="route" />
       <span class="ondyx" aria-hidden="true">ONDYX</span>
     </div>
   </div>
@@ -32,13 +32,15 @@
 }
 
 .route {
-  font: 400 14px/1 var(--font-data);
+  color: var(--marker);
+  font: 600 clamp(20px, 2.4vw, 36px)/1.1 var(--font-display);
+  letter-spacing: -0.03em;
 }
 
 .ondyx {
   font: 800 clamp(46px, 11vw, 148px)/1 var(--font-display);
   letter-spacing: 0.35em;
   padding-left: 0.35em;
-  color: #ffffff;
+  color: var(--ink-inverse);
 }
 </style>

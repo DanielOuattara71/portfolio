@@ -37,7 +37,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       import('lenis').then(({ default: LenisCtor }) => {
         lenisLoading = false
         if (lenis || reduceMq.matches) return
-        lenis = new LenisCtor({ lerp: 0.1, smoothWheel: true, smoothTouch: true, touchMultiplier: 1.5 })
+        lenis = new LenisCtor({ lerp: 0.1, smoothWheel: true, touchMultiplier: 1.5 })
         lenis.on('scroll', ScrollTrigger.update)
         ScrollTrigger.refresh()
       }).catch((err) => {
@@ -54,7 +54,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   reduceMq.addEventListener('change', sync)
   fineMq.addEventListener('change', sync)
 
-  // Navigation kind: back/forward → fade, language switch → circular reveal, otherwise → curtain.
+  // Navigation kind: back/forward → fade, language switch → circular reveal, otherwise → auto (see usePageTransition).
   const kind = useNavKind()
   let popped = false
   window.addEventListener('popstate', () => {
@@ -80,7 +80,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       ScrollTrigger.refresh()
       ScrollTrigger.sort()
       document.getElementById('main')?.focus({ preventScroll: true })
-      kind.value = 'curtain'
+      kind.value = 'auto'
     })
   })
 

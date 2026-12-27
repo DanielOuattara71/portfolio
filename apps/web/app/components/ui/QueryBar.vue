@@ -43,7 +43,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKey))
   border: 1px solid var(--ink);
   border-radius: 14px;
   background: var(--surface-sunken);
-  font: 400 13px/1.4 var(--font-data);
+  font: 400 15px/1.4 var(--font-data);
 }
 
 label {
@@ -76,6 +76,6 @@ kbd {
   background: var(--surface-raised);
   color: var(--ink-muted);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
 }
 </style>

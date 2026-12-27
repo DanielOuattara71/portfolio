@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { t, locale, locales } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
+const localePath = useLocalePath()
+const alternates = useProjectAlternates()
 const kind = useNavKind()
 
 // Plain links: switching language works without JavaScript and keeps the same page.
@@ -8,7 +10,8 @@ const items = computed(() =>
   locales.value.map((l) => ({
     code: l.code,
     name: l.name ?? l.code,
-    to: switchLocalePath(l.code),
+    // Case studies have one address per language: link to the translated one.
+    to: alternates.value ? localePath({ name: 'projets-slug', params: { slug: alternates.value[l.code] } }, l.code) : switchLocalePath(l.code),
     active: l.code === locale.value,
   })),
 )
@@ -50,11 +53,11 @@ function onClick(event: MouseEvent, to: string, active: boolean) {
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   background: var(--surface-raised);
-  font: 400 11px/1 var(--font-data);
+  font: 500 13px/1 var(--font-data);
 }
 
 .lang a {
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-full);
   text-decoration: none;
 }

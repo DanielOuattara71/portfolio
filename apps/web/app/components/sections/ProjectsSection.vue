@@ -14,7 +14,7 @@ const homeLead = computed(() => blocks.value.introProjects?.homeLead ?? null)
   <section class="sec" aria-labelledby="home-projects">
     <div class="wrap">
       <div class="panel panel--light">
-        <UiSectionTitle id="home-projects" :title="homeTitle" ghost="Records">
+        <UiSectionTitle id="home-projects" :title="homeTitle">
           <template v-if="homeLead">
             <template v-for="(seg, i) in homeLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template>
           </template>
@@ -30,7 +30,7 @@ const homeLead = computed(() => blocks.value.introProjects?.homeLead ?? null)
           <UiProjectCard v-for="p in featured" v-show="visible.has(p.id)" :key="p.id" :project="p" />
         </div>
         <p v-if="count === 0" class="empty">{{ t('projects.empty') }}</p>
-        <p class="count" aria-live="polite">{{ t('projects.result', { n: count, total: featured.length }) }}</p>
+        <p class="count" aria-live="polite">{{ t('projects.result', { n: count, total: featured.length }, count) }}</p>
 
       </div>
     </div>
@@ -62,13 +62,13 @@ const homeLead = computed(() => blocks.value.introProjects?.homeLead ?? null)
   border: 1px dashed var(--line);
   border-radius: var(--radius-lg);
   text-align: center;
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 15px/1.5 var(--font-data);
   color: var(--ink-muted);
 }
 
 .count {
   margin-top: 14px;
-  font: 400 11px/1 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   color: var(--ink-muted);
 }
 

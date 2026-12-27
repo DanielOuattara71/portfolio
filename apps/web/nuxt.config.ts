@@ -29,11 +29,11 @@ export default defineNuxtConfig({
         {
           // Before first paint: saved theme, and motion flags (no flash of content that is about to animate).
           // data-motion="pending" hides [data-reveal] until JS animates it (CSS safety reveal after 3 s).
-          // data-intro="1" shows the session intro once per browser session. Will get a CSP hash.
+          // Will get a CSP hash.
           key: 'boot',
           tagPosition: 'head',
           innerHTML:
-            "(function(d){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.motion='pending';if(!sessionStorage.getItem('intro-seen'))d.dataset.intro='1'}}catch(e){}})(document.documentElement)",
+            "(function(d){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.motion='pending'}catch(e){}})(document.documentElement)",
         },
       ],
     },

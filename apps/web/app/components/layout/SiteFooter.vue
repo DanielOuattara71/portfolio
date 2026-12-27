@@ -45,8 +45,9 @@ onMounted(() => {
       onComplete: () => split.revert(),
     })
     tl.from(split.lines, { yPercent: 110, duration: duration.slow, stagger: 0.06 })
-      .from('.round', { scale: 0.6, rotate: -20, opacity: 0, duration: duration.slow, clearProps: 'scale,rotate,opacity' }, 0.2)
-      .from('.socials > *', { y: 12, opacity: 0, duration: 0.5, stagger: 0.05 }, 0.3)
+    // Both are optional (no round button on Contact, no links until they are set in the admin).
+    if (el.querySelector('.round')) tl.from('.round', { scale: 0.6, rotate: -20, opacity: 0, duration: duration.slow, clearProps: 'scale,rotate,opacity' }, 0.2)
+    if (el.querySelector('.socials')) tl.from('.socials > *', { y: 12, opacity: 0, duration: duration.base, stagger: 0.05 }, 0.3)
 
     // Signature rises with the scroll as the footer enters (desktop only).
     if (window.matchMedia('(min-width: 900px)').matches) {
@@ -70,7 +71,7 @@ watch(() => route.fullPath, () => nextTick(() => ScrollTrigger.refresh()))
       <div class="panel is-inverse">
         <div class="lead">
           <h2>{{ footTitle }} <span class="acc">{{ footAccent }}</span>.</h2>
-          <NuxtLink v-if="!onContact" v-magnetic class="round" :to="localePath('contact')" data-cursor="go">
+          <NuxtLink v-if="!onContact" v-magnetic class="round" :to="localePath('contact')">
             <span>{{ t('cta.start') }}<span class="arrow" aria-hidden="true">↗</span></span>
           </NuxtLink>
         </div>
@@ -166,7 +167,7 @@ h2 {
   background: transparent;
   color: var(--ink-inverse);
   text-decoration: none;
-  font: 400 12px/1 var(--font-data);
+  font: 400 14px/1 var(--font-data);
   cursor: pointer;
 }
 
@@ -205,7 +206,7 @@ h2 {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  font: 400 11px/1.4 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
   color: var(--ink-inverse-muted);
 }
 

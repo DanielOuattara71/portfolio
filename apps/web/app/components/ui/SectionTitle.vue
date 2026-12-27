@@ -4,15 +4,13 @@ import { SplitText } from 'gsap/SplitText'
 import { duration } from '@portfolio/design-tokens/motion'
 
 /**
- * Route-style section title (/PROJECTS) with a real count and a decorative ghost word
- * (design system: SectionTitle; motion M-04).
+ * Route-style section title (/PROJECTS) with a real count (design system: SectionTitle; motion M-04).
  */
 withDefaults(
   defineProps<{
     title: string
     tag?: 'h1' | 'h2'
     count?: string
-    ghost?: string
     id?: string
   }>(),
   { tag: 'h2' },
@@ -34,10 +32,6 @@ onMounted(() => {
       const split = SplitText.create(lead, { type: 'lines', mask: 'lines', aria: 'none' })
       tl.from(split.lines, { yPercent: 110, duration: duration.slow, stagger: 0.06, onComplete: () => split.revert() }, 0.15)
     }
-    const ghost = el.querySelector('.ghost')
-    if (ghost && window.matchMedia('(min-width: 900px)').matches) {
-      gsap.fromTo(ghost, { xPercent: -4 }, { xPercent: 4, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
-    }
   }, el)
 })
 
@@ -46,8 +40,6 @@ onBeforeUnmount(() => ctx?.revert())
 
 <template>
   <div ref="root" class="st">
-    <!-- Decorative: drawn by CSS from data-word, so it is neither read aloud nor treated as text. -->
-    <div v-if="ghost" class="ghost" aria-hidden="true" :data-word="ghost"></div>
     <component :is="tag" :id="id" class="title"><span class="title-mask"><span class="title-inner">{{ title }}</span></span></component>
     <span v-if="count" class="count">{{ count }}</span>
     <p v-if="$slots.default" class="lead"><slot /></p>
@@ -98,23 +90,5 @@ onBeforeUnmount(() => ctx?.revert())
 .is-inverse .count,
 .is-inverse .lead {
   color: var(--ink-inverse-muted);
-}
-
-.ghost {
-  position: absolute;
-  inset: -8px 0 auto;
-  overflow: hidden;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: none;
-  font: 800 clamp(64px, 14vw, 220px)/1 var(--font-display);
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  color: currentColor;
-  opacity: 0.045;
-}
-
-.ghost::before {
-  content: attr(data-word);
 }
 </style>

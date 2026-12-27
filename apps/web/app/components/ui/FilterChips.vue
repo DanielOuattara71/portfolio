@@ -73,12 +73,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', place))
 .chip {
   position: relative;
   z-index: 1;
-  padding: 7px 14px;
+  padding: 9px 14px;
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--ink);
-  font: 400 12px/1.2 var(--font-data);
+  font: 400 14px/1.2 var(--font-data);
   cursor: pointer;
   transition: color var(--duration-fast);
 }
@@ -93,7 +93,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', place))
 
 sup {
   margin-left: 2px;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.75;
 }
 </style>

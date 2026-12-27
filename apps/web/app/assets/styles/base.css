@@ -167,27 +167,6 @@ html[data-motion='pending'] [data-reveal] {
   }
 }
 
-/* Session intro: shown only when the boot script set html[data-intro]; never stays if JS fails */
-.intro {
-  display: none;
-}
-
-html[data-intro] .intro {
-  display: grid;
-  animation: intro-safety 0s linear 4s forwards;
-}
-
-@keyframes intro-safety {
-  to {
-    visibility: hidden;
-  }
-}
-
-/* Custom cursor: the system cursor is hidden only on designated zones, and only when the label cursor runs */
-html[data-cursor-mode='on'] [data-cursor] {
-  cursor: none;
-}
-
 /* Circular reveal for theme and language changes (View Transitions, M-15) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

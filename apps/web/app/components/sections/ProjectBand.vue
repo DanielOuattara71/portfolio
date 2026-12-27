@@ -136,12 +136,14 @@ h2 :deep(.acc) {
 }
 
 .k {
-  font: 400 10px/1 var(--font-data);
+  font: 400 13px/1 var(--font-data);
   opacity: 0.75;
 }
 
 .l {
+  max-width: 100%;
   font: 700 16px/1.2 var(--font-body);
+  hyphens: auto;
 }
 
 .go {
@@ -151,7 +153,7 @@ h2 :deep(.acc) {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 14px/1.4 var(--font-data);
 }
 
 /* Ink button on the yellow band, identical in both themes */

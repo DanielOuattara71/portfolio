@@ -112,7 +112,6 @@ function onKey(e: KeyboardEvent) {
       role="group"
       :aria-roledescription="t('hero.carousel')"
       :aria-label="t('hero.stackLabel')"
-      data-cursor="drag"
       @pointerdown="onDown"
       @pointermove="onMove"
       @pointerup="onUp"
@@ -239,7 +238,7 @@ figcaption {
   border-radius: var(--radius-md);
   background: var(--surface-raised);
   color: var(--ink);
-  font: 400 10px/1.4 var(--font-data);
+  font: 400 13px/1.4 var(--font-data);
 }
 
 .profile {
@@ -300,7 +299,7 @@ figcaption {
   border-radius: var(--radius-full);
   background: var(--ink);
   color: var(--on-ink);
-  font: 400 11px/1.2 var(--font-data);
+  font: 400 13px/1.2 var(--font-data);
 }
 
 

@@ -10,7 +10,9 @@ import type { Project } from './useContent'
 export function useProjectFilter(projects: Ref<Project[]>, container: Ref<HTMLElement | null>, selector = '.card') {
   const { t } = useI18n()
   const domain = ref<'all' | Domain>('all')
-  const query = ref('')
+  // "Projects using this skill" links from Expertise open the list with ?q=Flutter.
+  const asked = useRoute().query.q
+  const query = ref(typeof asked === 'string' ? asked.slice(0, 60) : '')
 
   const matches = (p: Project) => {
     const q = query.value.trim().toLowerCase()

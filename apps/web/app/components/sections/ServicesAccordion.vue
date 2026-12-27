@@ -17,7 +17,7 @@ function toggle(i: number) {
   <section class="sec" aria-labelledby="home-services">
     <div class="wrap">
       <div class="panel panel--light">
-        <UiSectionTitle id="home-services" :title="homeTitle" ghost="Services">
+        <UiSectionTitle id="home-services" :title="homeTitle">
           <template v-if="homeLead">
             <template v-for="(seg, i) in homeLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template>
           </template>
@@ -35,7 +35,6 @@ function toggle(i: number) {
                 type="button"
                 :aria-expanded="open === i"
                 :aria-controls="`svc-p-${i}`"
-                data-cursor="open"
                 @click="toggle(i)"
               >
                 <span class="t">{{ s.title }}</span>

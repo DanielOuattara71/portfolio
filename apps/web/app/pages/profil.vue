@@ -27,7 +27,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
   <div>
     <section class="wrap head">
       <UiSectionTitle tag="h1" :title="t('pages.profile.route')" />
-      <div class="intro">
+      <div class="intro" :class="{ solo: !site.photo }">
         <div class="txt">
           <UiRichText v-reveal :paragraphs="profile.long" />
           <div class="actions">
@@ -36,11 +36,12 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
           </div>
         </div>
         <UiPortrait
+          v-if="site.photo"
           v-reveal
           class="photo"
-          :src="site.photo?.src ?? null"
-          :srcset="site.photo?.srcset ?? null"
-          :alt="site.photo?.alt ?? t('profilePage.portraitAlt')"
+          :src="site.photo.src"
+          :srcset="site.photo.srcset"
+          :alt="site.photo.alt ?? t('profilePage.portraitAlt')"
         />
       </div>
       <dl v-if="facts.length" v-reveal="'stagger'" class="facts">
@@ -54,7 +55,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
     <section class="sec" aria-labelledby="profile-vision">
       <div class="wrap">
         <div class="panel panel--light">
-          <UiSectionTitle id="profile-vision" :title="t('profilePage.vision')" ghost="Vision" />
+          <UiSectionTitle id="profile-vision" :title="t('profilePage.vision')" />
           <p v-reveal="'lines'" class="vision">{{ profile.vision }}</p>
         </div>
       </div>
@@ -65,7 +66,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
     <section id="parcours" class="sec" aria-labelledby="profile-background">
       <div class="wrap">
         <div class="panel is-inverse">
-          <UiSectionTitle id="profile-background" :title="bgTitle" ghost="Background">
+          <UiSectionTitle id="profile-background" :title="bgTitle">
             <template v-if="bgLead"><template v-for="(seg, i) in bgLead" :key="i"><span v-if="seg.accent" class="acc">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></template>
             <template v-else>{{ t('profilePage.backgroundLead') }}</template>
           </UiSectionTitle>
@@ -124,6 +125,10 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
   align-items: start;
 }
 
+.intro.solo {
+  grid-template-columns: minmax(0, 68ch);
+}
+
 .txt {
   display: grid;
   gap: 24px;
@@ -158,7 +163,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
 }
 
 .fact dt {
-  font: 400 11px/1 var(--font-data);
+  font: 400 13px/1.2 var(--font-data);
   color: var(--ink-muted);
 }
 
@@ -175,7 +180,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
 
 .group {
   margin: 24px 0 4px;
-  font: 400 11px/1 var(--font-data);
+  font: 400 13px/1.2 var(--font-data);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-inverse-muted);
@@ -197,7 +202,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
 }
 
 .when {
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 14px/1.5 var(--font-data);
   color: var(--ink-inverse-muted);
 }
 
