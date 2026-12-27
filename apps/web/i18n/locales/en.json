@@ -319,9 +319,12 @@
     "gallery": "Gallery",
     "next": "Next project",
     "readProgress": "Reading progress",
-    "heroAlt": "Project hero image",
     "galleryAlt": "Project screenshot",
-    "archPlaceholder": "Architecture diagram coming"
+    "prevImage": "Previous image",
+    "nextImage": "Next image",
+    "zoom": "Enlarge: {alt}",
+    "counter": "{n} of {total}",
+    "close": "Close"
   },
   "ctx": {
     "client": "client project",
@@ -337,7 +340,6 @@
     "doc": "Documentation"
   },
   "ph": {
-    "media": "Screenshot coming",
     "link": "Link to provide (required before publishing)"
   },
   "unavailable": {

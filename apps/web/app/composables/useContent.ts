@@ -114,6 +114,7 @@ function projectView(
     coverSrcset: cover?.srcset ?? null,
     coverAlt: cover?.alt ?? null,
     coverTall: cover?.tall ?? false,
+    coverId: d.coverId,
     links: d.links,
     featured: p.featured,
   }
@@ -254,7 +255,7 @@ export function useProjectBySlug(slug: Ref<string> | string) {
         results: c.results?.[lc.value] ?? null,
         gallery,
       },
-      next: next && next.key !== entry.key ? { name: next.doc.name[lc.value], slug: next.doc.slug[lc.value], tagline: next.doc.tagline[lc.value] } : null,
+      next: next && next.key !== entry.key ? projectView(next, lc.value, tiles.value, content.value.media) : null,
     }
   })
 }

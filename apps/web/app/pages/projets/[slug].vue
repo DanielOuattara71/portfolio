@@ -2,7 +2,8 @@
 import { setHeader } from 'h3'
 /**
  * Case study page (docs/07-contenus.md §4, 10-maquettes.md §3, prompt 15).
- * Reusable data from useProjectBySlug; empty sections hidden; no fake screenshots.
+ * Everything comes from the admin; empty sections are hidden. The cover is the project's image or, without
+ * one, its flow diagram; with an image, the diagram moves to the Architecture section.
  */
 definePageMeta({ key: (route) => String(route.params.slug) })
 
@@ -52,6 +53,28 @@ const showPh = useShowPlaceholders()
 const c = computed(() => project.value!.caseStudy)
 const next = computed(() => project.value!.next)
 
+/** Hand-drawn diagram, shown under Architecture when the image has taken its place at the top. */
+const lc = useLocaleCode()
+const flow = computed(() => (project.value!.cover ? drawnFlow(project.value!, lc.value) : null))
+
+/** Technologies with their logo, plus the role written in the case study when there is one. */
+const techs = computed(() => {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const roles = c.value.techRoles ?? []
+  const known = project.value!.tech.map((tile) => ({ tile, role: roles.find((x) => same(x.tech, tile.name) || same(x.tech, tile.key))?.role ?? null }))
+  const others = roles
+    .filter((x) => !project.value!.tech.some((tile) => same(x.tech, tile.name) || same(x.tech, tile.key)))
+    .map((x) => ({ tile: { key: x.tech, name: x.tech, path: null, bg: null, fg: null }, role: x.role }))
+  return [...known, ...others]
+})
+const hasRoles = computed(() => techs.value.some((x) => x.role))
+
+const gallery = computed(() => {
+  const spans = gallerySpans(c.value.gallery.map((g) => g.tall))
+  return c.value.gallery.map((g, i) => ({ ...g, alt: g.alt || `${t('case.galleryAlt')} ${i + 1}`, span: spans[i]! }))
+})
+const lightbox = ref<{ open: (i: number) => void } | null>(null)
+
 /** Context badge, unless it repeats the project type ("ce site · en cours" twice). */
 const contextLabel = computed(() => {
   const p = project.value!
@@ -77,35 +100,23 @@ const tocSections = computed(() => {
   add('problem', !!c.value.problem)
   add('goals', !!c.value.goals?.length)
   add('solution', !!c.value.solution?.length)
-  add('architecture', !!c.value.architectureNote)
-  add('tech', !!c.value.techRoles?.length)
+  add('architecture', !!c.value.architectureNote || !!flow.value)
+  add('tech', techs.value.length > 0)
   add('challenges', !!c.value.challenges?.length)
   add('results', !!c.value.results?.length)
-  // Real captures, or identified placeholders in review mode only.
-  add('gallery', c.value.gallery.length > 0 || showPh.value)
+  add('gallery', gallery.value.length > 0)
   return items
 })
 
-const activeId = ref<SectionKey | null>(null)
+const activeId = ref<SectionKey | null>(tocSections.value[0]?.id ?? null)
 const article = ref<HTMLElement | null>(null)
 const progress = ref(0)
-const lightbox = ref<{ src: string; alt: string } | null>(null)
-const dialog = ref<HTMLDialogElement | null>(null)
 
 function updateProgress() {
   if (!import.meta.client || !article.value) return
   const rect = article.value.getBoundingClientRect()
   const total = rect.height - window.innerHeight
   progress.value = total > 0 ? Math.min(100, Math.max(0, Math.round((-rect.top / total) * 100))) : 0
-}
-
-function openLightbox(src: string, alt: string) {
-  lightbox.value = { src, alt }
-  dialog.value?.showModal()
-}
-function closeLightbox() {
-  dialog.value?.close()
-  lightbox.value = null
 }
 
 let observer: IntersectionObserver | null = null
@@ -131,8 +142,9 @@ const siteUrl = config.public.siteUrl.replace(/\/$/, '')
 const pubMedia = usePublished()
 function seoImage(): string | null {
   const p = project.value
-  if (!p?.seo?.imageId) return null
-  const m = pubMedia.value.media[p.seo.imageId]
+  // Image chosen for sharing, otherwise the cover of the project.
+  const id = p?.seo?.imageId ?? p?.coverId
+  const m = id ? pubMedia.value.media[id] : undefined
   if (!m || m.kind !== 'image' || !m.variants.length) return null
   const sorted = [...m.variants].sort((a, b) => a.width - b.width)
   return (sorted.find((v) => v.width >= 1200) ?? sorted.at(-1)!)?.url ?? null
@@ -190,142 +202,112 @@ usePageSeo({
     </div>
     <header class="wrap hero">
       <NuxtLink class="back" :to="localePath('projets')">← {{ t('cta.backProjects') }}</NuxtLink>
-      <div class="badges">
-        <UiBadge variant="id">{{ project.id }}</UiBadge>
-        <UiBadge>{{ project.kind }}</UiBadge>
-        <UiBadge v-if="contextLabel">{{ contextLabel }}</UiBadge>
-        <UiBadge v-if="project.solo">{{ t('projects.solo') }}</UiBadge>
-      </div>
-      <h1 class="name">{{ project.name }}</h1>
-      <p class="tagline">{{ project.tagline }}</p>
-      <UiRecordFields v-if="facts.length" class="facts" :items="facts" />
-      <!-- Every published project has at least one link (rule in @portfolio/shared/project). -->
-      <div v-if="project.links?.length" class="links">
-        <UiButton
-          v-for="(l, i) in project.links"
-          :key="l.href"
-          :label="t(`link.${l.kind}`)"
-          :href="l.href"
-          external
-          icon="↗"
-          :variant="i === 0 ? 'primary' : 'secondary'"
-        />
-      </div>
-      <p v-else-if="showPh" class="links-ph">{{ t('ph.link') }}</p>
-    </header>
-
-    <div v-if="project.cover || showPh" class="wrap hero-media">
-      <div class="media-frame">
-        <img v-if="project.cover" :src="project.cover" :srcset="project.coverSrcset ?? undefined" :alt="project.coverAlt ?? t('case.heroAlt')" class="media-img" fetchpriority="high" decoding="async" />
-        <div v-else class="placeholder">
-          <span>{{ t('ph.media') }}</span>
+      <div class="head">
+        <div>
+          <div class="badges">
+            <UiBadge variant="id">{{ project.id }}</UiBadge>
+            <UiBadge>{{ project.kind }}</UiBadge>
+            <UiBadge v-if="contextLabel">{{ contextLabel }}</UiBadge>
+            <UiBadge v-if="project.solo">{{ t('projects.solo') }}</UiBadge>
+          </div>
+          <h1 class="name">{{ project.name }}</h1>
+          <p class="tagline">{{ project.tagline }}</p>
+        </div>
+        <div v-if="facts.length || project.links.length || showPh" class="side">
+          <UiRecordFields v-if="facts.length" :items="facts" />
+          <!-- Every published project has at least one link (rule in @portfolio/shared/project). -->
+          <div v-if="project.links.length" class="links">
+            <UiButton
+              v-for="(l, i) in project.links"
+              :key="l.href"
+              :label="t(`link.${l.kind}`)"
+              :href="l.href"
+              external
+              icon="↗"
+              :variant="i === 0 ? 'primary' : 'secondary'"
+            />
+          </div>
+          <p v-else-if="showPh" class="links-ph">{{ t('ph.link') }}</p>
         </div>
       </div>
-    </div>
+      <UiProjectCover class="cover" :project="project" tone="ink" sizes="92vw" eager />
+    </header>
 
-    <div class="wrap body">
-      <aside v-if="tocSections.length" class="toc" :aria-label="t('case.toc')">
-        <nav>
-          <p class="toc-title">{{ t('case.toc') }}</p>
-          <ol>
-            <li v-for="s in tocSections" :key="s.id">
-              <a :href="`#${s.id}`" :aria-current="activeId === s.id ? 'location' : undefined">{{ s.label }}</a>
-            </li>
-          </ol>
-        </nav>
+    <div class="wrap body" :class="{ alone: tocSections.length < 2 }">
+      <aside v-if="tocSections.length > 1" class="toc" :aria-label="t('case.toc')">
+        <p class="toc-title">{{ t('case.toc') }}</p>
+        <ol>
+          <li v-for="s in tocSections" :key="s.id">
+            <a :href="`#${s.id}`" :aria-current="activeId === s.id ? 'location' : undefined">{{ s.label }}</a>
+          </li>
+        </ol>
       </aside>
 
       <article ref="article" class="content">
-        <section v-if="c.context" id="context" data-toc class="block">
+        <section v-if="c.context" id="context" data-toc>
           <h2>{{ t('case.context') }}</h2>
           <p>{{ c.context }}</p>
         </section>
 
-        <section v-if="c.problem" id="problem" data-toc class="block">
+        <section v-if="c.problem" id="problem" data-toc>
           <h2>{{ t('case.problem') }}</h2>
           <p>{{ c.problem }}</p>
         </section>
 
-        <section v-if="c.goals?.length" id="goals" data-toc class="block">
+        <section v-if="c.goals?.length" id="goals" data-toc>
           <h2>{{ t('case.goals') }}</h2>
-          <ul>
-            <li v-for="(g, i) in c.goals" :key="i">{{ g }}</li>
-          </ul>
+          <ol class="rows numbered">
+            <li v-for="(g, i) in c.goals" :key="i" v-reveal>{{ g }}</li>
+          </ol>
         </section>
 
-        <section v-if="c.solution?.length" id="solution" data-toc class="block">
+        <section v-if="c.solution?.length" id="solution" data-toc>
           <h2>{{ t('case.solution') }}</h2>
           <p v-for="(p, i) in c.solution" :key="i">{{ p }}</p>
         </section>
 
-        <section v-if="c.architectureNote" id="architecture" data-toc class="block">
+        <section v-if="c.architectureNote || flow" id="architecture" data-toc>
           <h2>{{ t('case.architecture') }}</h2>
-          <div class="arch">
-            <p>{{ c.architectureNote }}</p>
-            <div v-if="showPh" class="placeholder placeholder--arch">
-              <span>{{ t('case.archPlaceholder') }}</span>
-            </div>
+          <p v-if="c.architectureNote">{{ c.architectureNote }}</p>
+          <div v-if="flow" class="diagram">
+            <UiFlowDiagram :flow="flow" tone="ink" />
           </div>
         </section>
 
-        <section v-if="c.techRoles?.length" id="tech" data-toc class="block">
+        <section v-if="techs.length" id="tech" data-toc>
           <h2>{{ t('case.tech') }}</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Tech</th>
-                  <th scope="col">{{ t('fields.role') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in c.techRoles" :key="row.tech">
-                  <th scope="row">{{ row.tech }}</th>
-                  <td>{{ row.role }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ul class="techs" :class="{ roles: hasRoles }">
+            <li v-for="x in techs" :key="x.tile.key" v-reveal>
+              <UiTechIcon :tile="x.tile" />
+              <strong>{{ x.tile.name }}</strong>
+              <span v-if="x.role">{{ x.role }}</span>
+            </li>
+          </ul>
         </section>
 
-        <section v-if="c.challenges?.length" id="challenges" data-toc class="block">
+        <section v-if="c.challenges?.length" id="challenges" data-toc>
           <h2>{{ t('case.challenges') }}</h2>
-          <ul>
-            <li v-for="(ch, i) in c.challenges" :key="i">{{ ch }}</li>
+          <ul class="rows">
+            <li v-for="(ch, i) in c.challenges" :key="i" v-reveal>{{ ch }}</li>
           </ul>
         </section>
 
-        <section v-if="c.results?.length" id="results" data-toc class="block">
+        <section v-if="c.results?.length" id="results" data-toc>
           <h2>{{ t('case.results') }}</h2>
-          <ul>
-            <li v-for="(r, i) in c.results" :key="i">{{ r }}</li>
+          <ul class="rows">
+            <li v-for="(r, i) in c.results" :key="i" v-reveal>{{ r }}</li>
           </ul>
         </section>
 
-        <section v-if="c.gallery.length || showPh" id="gallery" data-toc class="block">
+        <section v-if="gallery.length" id="gallery" data-toc>
           <h2>{{ t('case.gallery') }}</h2>
-          <div v-if="c.gallery.length" class="gallery">
-            <figure
-              v-for="(g, i) in c.gallery"
-              :key="g.src"
-              class="shot-fig"
-            >
-              <button
-                type="button"
-                class="shot"
-                :aria-label="g.alt || `${t('case.galleryAlt')} ${i + 1}`"
-                :class="{ tall: g.tall }"
-                @click="openLightbox(g.src, g.alt || `${t('case.galleryAlt')} ${i + 1}`)"
-              >
-                <img :src="g.src" :srcset="g.srcset" :alt="g.alt || `${t('case.galleryAlt')} ${i + 1}`" loading="lazy" decoding="async" />
+          <div class="gallery">
+            <figure v-for="(g, i) in gallery" :key="i" v-reveal :class="`s${g.span}`">
+              <button type="button" class="shot" :class="{ tall: g.tall }" :aria-label="t('case.zoom', { alt: g.alt })" @click="lightbox?.open(i)">
+                <img :src="g.src" :srcset="g.srcset" :sizes="g.span === 12 && !g.tall ? '(max-width: 899px) 92vw, 900px' : '(max-width: 899px) 92vw, 600px'" :alt="g.alt" loading="lazy" decoding="async">
               </button>
-              <figcaption v-if="g.caption" class="shot-cap">{{ g.caption }}</figcaption>
+              <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
             </figure>
-          </div>
-          <div v-else class="gallery gallery--ph">
-            <div v-for="n in 3" :key="n" class="placeholder placeholder--shot">
-              <span>{{ t('ph.media') }}</span>
-            </div>
           </div>
         </section>
       </article>
@@ -333,9 +315,12 @@ usePageSeo({
 
     <div v-if="next" class="wrap">
       <NuxtLink class="next is-inverse" :to="localePath({ name: 'projets-slug', params: { slug: next.slug } })">
-        <span class="next-label">{{ t('case.next') }}</span>
-        <span class="next-name">{{ next.name }}</span>
-        <span class="next-tag">{{ next.tagline }}</span>
+        <span class="next-text">
+          <span class="next-label">{{ t('case.next') }}</span>
+          <span class="next-name">{{ next.name }}</span>
+          <span class="next-tag">{{ next.tagline }}</span>
+        </span>
+        <UiProjectCover class="next-cover" :project="next" tone="sand" sizes="(max-width: 899px) 92vw, 44vw" />
       </NuxtLink>
     </div>
 
@@ -347,10 +332,7 @@ usePageSeo({
       <span>{{ progress }}%</span>
     </div>
 
-    <dialog ref="dialog" class="lightbox" @click.self="closeLightbox" @close="lightbox = null">
-      <button type="button" class="close" :aria-label="t('nav.close')" @click="closeLightbox">×</button>
-      <img v-if="lightbox" :src="lightbox.src" :alt="lightbox.alt" />
-    </dialog>
+    <UiLightbox v-if="gallery.length" ref="lightbox" :images="gallery" />
   </div>
 </template>
 
@@ -374,28 +356,24 @@ usePageSeo({
   color: var(--ink);
 }
 
-.shot-fig {
-  margin: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.shot-cap {
-  font: 400 14px/1.4 var(--font-data);
-  color: var(--ink-muted);
-}
-
 .back {
-  display: inline-flex;
-  margin-bottom: 10px;
+  display: inline-block;
   padding-block: 8px;
-  font: 400 14px/1 var(--font-data);
+  font-size: 15px;
   color: var(--ink-muted);
   text-decoration: none;
 }
 
 .back:hover {
   color: var(--ink);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 30%);
+  align-items: end;
+  gap: 20px 48px;
+  margin: 6px 0 clamp(24px, 3vw, 40px);
 }
 
 .badges {
@@ -407,243 +385,358 @@ usePageSeo({
 
 .name {
   margin: 0;
-  font: 700 clamp(42px, 8vw, 96px) / 0.98 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 800 clamp(44px, 8.4vw, 132px)/0.94 var(--font-display);
+  letter-spacing: -0.05em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .tagline {
-  margin-top: 14px;
-  max-width: 48ch;
-  font-size: clamp(18px, 2vw, 22px);
+  margin-top: 16px;
+  max-width: 44ch;
+  font-size: clamp(18px, 1.9vw, 26px);
+  line-height: 1.35;
   color: var(--ink-muted);
 }
 
-.facts {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+.side {
+  display: grid;
+  gap: 18px;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
 }
 
 .links-ph {
-  display: inline-block;
-  margin-top: 20px;
+  justify-self: start;
   padding: 10px 16px;
   border: 1px dashed var(--line);
   border-radius: var(--radius-full);
-  font: 400 14px/1.4 var(--font-data);
+  font-size: 14px;
   color: var(--ink-muted);
 }
 
-.hero-media {
-  margin-block: 28px 8px;
+.cover {
+  height: clamp(280px, 31vw, 460px);
+  border-radius: var(--radius-2xl);
 }
 
-.media-frame {
-  overflow: hidden;
-  aspect-ratio: 16 / 8;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
+.cover.image {
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
-.media-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.placeholder {
-  display: grid;
-  place-items: center;
-  min-height: 100%;
-  padding: 24px;
-  background: repeating-linear-gradient(135deg, var(--placeholder) 0 10px, var(--surface-sunken) 10px 20px);
-  color: var(--ink-muted);
-  font: 400 14px/1.4 var(--font-data);
-  text-align: center;
+.cover.tall {
+  aspect-ratio: auto;
+  height: clamp(420px, 46vw, 680px);
 }
 
 .body {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
   align-items: start;
-  margin-top: 28px;
+  margin-top: var(--space-section);
+}
+
+.body.alone {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .toc {
   position: sticky;
-  top: 96px;
+  top: 100px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface-sunken);
 }
 
 .toc-title {
-  margin: 0 0 10px;
-  font: 400 13px/1 var(--font-data);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 0 14px 8px;
+  font-size: 14px;
   color: var(--ink-muted);
 }
 
-.toc ol {
-  display: grid;
-  gap: 6px;
+.toc ol,
+.rows,
+.techs {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .toc a {
-  font-size: 14px;
-  color: var(--ink-muted);
+  display: block;
+  padding: 9px 14px;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  line-height: 1.4;
   text-decoration: none;
+  transition: background var(--duration-fast), color var(--duration-fast);
 }
 
-.toc a:hover,
+.toc a:hover {
+  background: var(--surface-raised);
+}
+
 .toc a[aria-current='location'] {
-  color: var(--ink);
+  background: var(--marker);
+  color: var(--on-marker);
+  font-weight: 500;
 }
 
 .content {
   display: grid;
-  gap: 34px;
-  max-width: 68ch;
+  gap: clamp(44px, 5vw, 72px);
+  min-width: 0;
+  max-width: 900px;
 }
 
-.block h2 {
-  margin: 0 0 12px;
-  font: 600 26px/1.15 var(--font-display);
-  letter-spacing: -0.02em;
+.content section {
+  min-width: 0;
+  scroll-margin-top: 110px;
 }
 
-.block p,
-.block li {
-  font-size: 17px;
-  line-height: 1.65;
-  color: var(--ink);
+h2 {
+  margin: 0 0 16px;
+  font: 700 clamp(28px, 3.2vw, 46px)/1.08 var(--font-display);
+  letter-spacing: -0.04em;
 }
 
-.block p + p {
-  margin-top: 12px;
+.content p,
+.rows li {
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.6;
 }
 
-.block ul {
+.content p {
+  max-width: 62ch;
+}
+
+.content p + p {
+  margin-top: 14px;
+}
+
+/* Goals (numbered), challenges and results (orange dot) */
+.rows {
+  counter-reset: row;
+}
+
+.rows li {
   display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 20px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+  counter-increment: row;
 }
 
-.arch {
+.rows li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin: 0.55em 10px 0;
+  border-radius: 50%;
+  background: var(--marker);
+}
+
+.rows.numbered li::before {
+  content: counter(row);
   display: grid;
-  gap: 14px;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 1px 0 0;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 600 14px/1 var(--font-body);
 }
 
-.placeholder--arch {
-  min-height: 220px;
-  border-radius: var(--radius-md);
+.diagram {
+  container: cover / inline-size;
+  display: grid;
+  place-items: center;
+  min-height: clamp(220px, 24vw, 340px);
+  border-radius: var(--radius-xl);
+  background: var(--cover-ink);
 }
 
-.table-wrap {
-  overflow-x: auto;
+p + .diagram {
+  margin-top: 24px;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
+.techs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
 }
 
-th,
-td {
-  padding: 12px 10px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
+.techs li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
 }
 
-thead th {
-  font: 400 13px/1.3 var(--font-data);
+.techs strong {
+  font: 600 17px/1.3 var(--font-body);
+}
+
+.techs :deep(.ti) {
+  --size: 40px;
+}
+
+.techs.roles {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.techs.roles li {
+  display: grid;
+  grid-template-columns: 40px minmax(120px, 0.6fr) minmax(0, 1fr);
+}
+
+.techs li > span:last-child:not(.ti) {
   color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-tbody th {
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
 }
 
+figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.s4 { grid-column: span 4; }
+.s6 { grid-column: span 6; }
+.s8 { grid-column: span 8; }
+.s12 { grid-column: span 12; }
+
 .shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: 18px;
   overflow: hidden;
-  background: var(--surface-sunken);
-  cursor: pointer;
+  background: var(--placeholder);
+  cursor: zoom-in;
+}
+
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(20, 19, 17, 0.12);
+}
+
+.shot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .shot img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   object-fit: cover;
+  object-position: top;
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
-/* Phone captures are shown whole */
+/* Phone captures: whole, on sand. Beside a screen they take its height. */
+.shot.tall {
+  background: var(--cover-sand);
+}
+
+@media (min-width: 900px) {
+  .s4 .shot.tall { aspect-ratio: 3 / 4; }
+  .s6 .shot.tall { aspect-ratio: 4 / 5; }
+
+  .s8 + .s4 .shot.tall,
+  .s4:has(+ .s8) .shot.tall {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
+
 .shot.tall img {
-  padding: 12px;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
   object-fit: contain;
 }
 
-.shot:hover img {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .shot:hover img {
+    transform: scale(1.02);
+  }
 }
 
-.placeholder--shot {
-  min-height: 140px;
-  border-radius: var(--radius-md);
+figcaption {
+  padding-inline: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 
 .next {
   display: grid;
-  gap: 8px;
-  margin-top: 40px;
-  padding: 28px;
-  border-radius: var(--radius-lg);
-  text-decoration: none;
-  /* Text on the dark surface (inheriting the page ink made it invisible) */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin-top: var(--space-section);
+  padding: 20px;
+  border-radius: var(--radius-2xl);
   color: var(--ink-inverse);
+  text-decoration: none;
+}
+
+.next-text {
+  display: grid;
+  gap: 12px;
+  padding: 20px clamp(16px, 2.6vw, 36px);
 }
 
 .next-label {
-  font: 400 13px/1 var(--font-data);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 15px;
   color: var(--ink-inverse-muted);
 }
 
 .next-name {
-  font: 700 clamp(28px, 4vw, 52px) / 1.05 var(--font-display);
-  letter-spacing: -0.03em;
+  font: 700 clamp(32px, 5.2vw, 78px)/1 var(--font-display);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
 }
 
 .next-tag {
+  max-width: 44ch;
   color: var(--ink-inverse-muted);
-  font-size: 16px;
-  max-width: 60ch;
+}
+
+.next-cover {
+  height: clamp(240px, 21.5vw, 325px);
+}
+
+@media (hover: hover) {
+  .next:hover .next-cover {
+    --cover-zoom: 1.03;
+  }
 }
 
 .progress {
@@ -674,7 +767,7 @@ tbody th {
 }
 
 .bar {
-  stroke: var(--ink);
+  stroke: var(--marker);
   stroke-dasharray: 97.4;
   transition: stroke-dashoffset 80ms linear;
 }
@@ -684,94 +777,80 @@ tbody th {
   font: 500 12px/1 var(--font-data);
 }
 
-.lightbox {
-  max-width: min(1100px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  overflow: hidden;
-  /* Motion M-11: image grows from centre; opacity only, no layout cost */
-  animation: lightbox-in var(--duration-slow) var(--ease-out);
-}
-
-.lightbox::backdrop {
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
-  animation: lightbox-backdrop-in var(--duration-base) var(--ease-out);
-}
-
-@keyframes lightbox-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes lightbox-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.lightbox img {
-  display: block;
-  max-width: 100%;
-  max-height: calc(100vh - 32px);
-}
-
-.close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-size: 22px;
-  cursor: pointer;
-}
-
 @media (max-width: 899px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cover,
+  .next-cover {
+    height: auto;
+    min-height: 250px;
+    border-radius: 24px;
+  }
+
+  .cover.image,
+  .next-cover.image {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .cover.tall {
+    height: 460px;
+    aspect-ratio: auto;
+  }
+
   .body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .toc {
     position: static;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
   }
 
   .toc ol {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
 
-  .gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .techs.roles li {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0 16px;
+  }
+
+  .techs.roles :deep(.ti) {
+    grid-row: span 2;
+  }
+
+  .techs.roles li > strong:last-child {
+    grid-row: span 2;
+  }
+
+  .gallery > figure {
+    grid-column: span 12;
+  }
+
+  .shot.tall {
+    aspect-ratio: 1;
+  }
+
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+    border-radius: 24px;
+  }
+
+  .next-text {
+    padding: 14px 12px;
+  }
+
+  .next-cover {
+    order: -1;
   }
 }
 
 @media (max-width: 559px) {
-  .toc ol {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery {
-    grid-template-columns: 1fr;
-  }
-
   /* It covered the text on phones; the scroll bar already gives the position there. */
   .progress {
     display: none;

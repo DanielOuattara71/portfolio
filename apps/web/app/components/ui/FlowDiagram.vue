@@ -203,7 +203,7 @@ html[data-motion] .seen .signal {
 }
 
 @media (hover: hover) {
-  html[data-motion] .card:hover .signal {
+  html[data-motion] :is(.card, .next):hover .signal {
     animation: signal-loop 1.3s var(--ease-in-out) calc(var(--r) * 300ms) infinite both;
   }
 }
@@ -218,6 +218,19 @@ html[data-motion] .seen .signal {
 @keyframes signal-loop {
   to {
     stroke-dashoffset: -1.01;
+  }
+}
+
+/* Four steps in a row just fit: less padding, so no name is cut. */
+@container cover (min-width: 641px) and (max-width: 720px) {
+  .n4 {
+    gap: 16px;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+
+  .n4 .node {
+    padding-inline: 8px 10px;
   }
 }
 

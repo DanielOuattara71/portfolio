@@ -15,7 +15,6 @@ const lc = useLocaleCode()
 const localePath = useLocalePath()
 
 const drawn = computed(() => drawnFlow(props.project, lc.value))
-const flow = computed(() => drawn.value ?? autoFlow(props.project, (d) => t(`domains.${d}`)))
 
 const fields = computed(() => [
   { label: t('fields.stack'), value: props.project.stack.length ? props.project.stack.join(' · ') : null },
@@ -26,18 +25,7 @@ const fields = computed(() => [
 
 <template>
   <article class="card" :class="{ wide }">
-    <div class="cover" :class="project.cover ? ['image', { tall: project.coverTall }] : `cover--${tone}`">
-      <img
-        v-if="project.cover"
-        :src="project.cover"
-        :srcset="project.coverSrcset ?? undefined"
-        :sizes="wide ? '(max-width: 899px) 92vw, 54vw' : '(max-width: 899px) 92vw, 48vw'"
-        :alt="project.coverAlt ?? project.name"
-        loading="lazy"
-        decoding="async"
-      />
-      <UiFlowDiagram v-else :flow="flow" :tone="tone" />
-    </div>
+    <UiProjectCover class="cover" :project="project" :tone="tone" :sizes="wide ? '(max-width: 899px) 92vw, 54vw' : undefined" />
     <div class="body">
       <div class="badges">
         <UiBadge variant="id">{{ project.id }}</UiBadge>
@@ -75,60 +63,12 @@ const fields = computed(() => [
 }
 
 .cover {
-  position: relative;
-  container: cover / inline-size;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
   height: clamp(240px, 21.5vw, 325px);
-  border-radius: var(--radius-lg);
-}
-
-.cover--sand { background: var(--cover-sand); }
-.cover--ink { background: var(--cover-ink); }
-.cover--orange { background: var(--marker); }
-
-.image {
-  background: var(--placeholder);
-}
-
-.image::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(20, 19, 17, 0.12);
-  pointer-events: none;
-}
-
-.image img {
-  /* Out of the flow: the image fills the cover and never stretches the card. */
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform var(--duration-slow) var(--ease-out);
-}
-
-/* Phone capture: whole, like a phone on a table */
-.tall {
-  background: var(--cover-sand);
-}
-
-.tall img {
-  inset: 16px 0;
-  width: auto;
-  margin-inline: auto;
-  height: calc(100% - 32px);
-  border-radius: var(--radius-md);
-  object-fit: contain;
 }
 
 @media (hover: hover) {
-  .card:hover .image img {
-    transform: scale(1.03);
+  .card:hover .cover {
+    --cover-zoom: 1.03;
   }
 }
 
@@ -271,7 +211,7 @@ const fields = computed(() => [
     min-height: 220px;
   }
 
-  .image {
+  .cover.image {
     min-height: 0;
     aspect-ratio: 16 / 10;
   }

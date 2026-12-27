@@ -68,8 +68,13 @@ export default defineNuxtPlugin((nuxtApp) => {
   // also forces "smooth" back on when it finds it in the stylesheet.)
   const root = document.documentElement
   window.addEventListener('click', (e) => {
-    const anchor = e.target instanceof Element && e.target.closest('a[href*="#"]')
-    root.style.scrollBehavior = anchor && !reduceMq.matches ? 'smooth' : ''
+    const link = e.target instanceof Element ? e.target.closest('a[href]') : null
+    root.style.scrollBehavior = link?.getAttribute('href')?.includes('#') && !reduceMq.matches ? 'smooth' : ''
+    // End the wheel inertia: while it runs, Lenis sets the position on every frame and cancels the jump.
+    if (link && lenis && !lenis.isStopped) {
+      lenis.stop()
+      lenis.start()
+    }
   }, true)
   router.beforeEach((to, from) => {
     if (to.path !== from.path) root.style.scrollBehavior = ''

@@ -319,9 +319,12 @@
     "gallery": "Galerie",
     "next": "Projet suivant",
     "readProgress": "Progression de lecture",
-    "heroAlt": "Image principale du projet",
     "galleryAlt": "Capture du projet",
-    "archPlaceholder": "Schéma d’architecture à fournir"
+    "prevImage": "Image précédente",
+    "nextImage": "Image suivante",
+    "zoom": "Agrandir : {alt}",
+    "counter": "{n} sur {total}",
+    "close": "Fermer"
   },
   "ctx": {
     "client": "projet client",
@@ -337,7 +340,6 @@
     "doc": "Documentation"
   },
   "ph": {
-    "media": "Capture à fournir",
     "link": "Lien à fournir (obligatoire avant publication)"
   },
   "unavailable": {
