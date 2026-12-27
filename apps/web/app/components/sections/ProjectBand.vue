@@ -56,14 +56,14 @@ const target = computed(() =>
         </div>
         <div v-reveal="'stagger'" class="tiles" role="group" :aria-label="t('home.band.label')">
           <button
-            v-for="(key, i) in TYPES"
+            v-for="key in TYPES"
             :key="key"
             type="button"
             class="tile"
             :aria-pressed="picked.includes(key)"
             @click="toggle(key)"
           >
-            <span class="k" aria-hidden="true">type_0{{ i + 1 }}</span>
+            <span class="k" aria-hidden="true" />
             <span class="l">{{ typeLabel(key) }}</span>
           </button>
         </div>
@@ -79,29 +79,30 @@ const target = computed(() =>
 <style scoped>
 .band {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: 28px;
-  padding: clamp(24px, 4vw, 52px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  row-gap: 18px;
+  padding: clamp(24px, 4vw, 56px);
   border-radius: var(--radius-2xl);
   background: var(--marker);
   color: var(--on-marker);
 }
 
 h2 {
-  font: 800 clamp(38px, 6vw, 88px)/0.95 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 800 clamp(36px, 5.2vw, 80px)/1 var(--font-display);
+  letter-spacing: -0.045em;
 }
 
 h2 :deep(.acc) {
   font-weight: 400;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.08em;
 }
 
 .text {
-  max-width: 36ch;
-  margin-top: 14px;
+  max-width: 42ch;
+  margin-top: 18px;
 }
 
 .tiles {
@@ -111,13 +112,13 @@ h2 :deep(.acc) {
 }
 
 .tile {
-  min-height: 104px;
+  min-height: 138px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px;
-  border: 1px solid rgba(20, 19, 17, 0.18);
-  border-radius: 14px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.35);
   color: var(--on-marker);
   text-align: left;
@@ -135,9 +136,17 @@ h2 :deep(.acc) {
   color: var(--marker);
 }
 
+/* Checkbox dot: empty, then filled when the type is selected */
 .k {
-  font: 400 13px/1 var(--font-data);
-  opacity: 0.75;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.tile[aria-pressed='true'] .k {
+  background: var(--marker);
+  box-shadow: inset 0 0 0 3px var(--on-marker);
 }
 
 .l {
@@ -173,6 +182,15 @@ h2 :deep(.acc) {
 
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile {
+    min-height: 104px;
+    padding: 14px;
+  }
+
+  .l {
+    font-size: 15px;
   }
 }
 </style>

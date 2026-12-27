@@ -1,7 +1,9 @@
 <script setup lang="ts">
-/** /PROFILE on the home page: short presentation + the five fields with their honest level. */
+/** /PROFILE on the home page: short presentation, facts, cards, and the five fields with their honest level. */
 const { t } = useI18n()
+const localePath = useLocalePath()
 const profile = useProfile()
+const hero = useHomeContent()
 const domains = useDomains()
 const blocks = useTextBlocks()
 const homeTitle = computed(() => blocks.value.introProfile?.homeTitle ?? t('home.profile.title'))
@@ -13,16 +15,21 @@ const homeTitle = computed(() => blocks.value.introProfile?.homeTitle ?? t('home
       <div class="panel panel--light">
         <UiSectionTitle id="home-profile" :title="homeTitle" />
         <div class="cols">
-          <div>
-            <UiRichText v-reveal class="txt" :paragraphs="profile.short" />
+          <div v-reveal class="about">
+            <UiRichText :paragraphs="profile.short" />
+            <UiButton :label="t('cta.fullProfile')" :to="localePath('profil')" variant="secondary" />
+            <ul class="stats">
+              <li v-for="(s, i) in hero.stats" :key="i">{{ s.before ? `${s.before} ` : '' }}<b>{{ s.strong }}</b>{{ s.after ? ` ${s.after}` : '' }}</li>
+            </ul>
           </div>
-          <ul v-reveal="'stagger'" class="levels">
-            <li v-for="d in domains" :key="d.key" class="lvl">
-              <strong>{{ d.name }}</strong>
-              <UiLevelTag :level="d.level" />
-            </li>
-          </ul>
+          <SectionsCardStack class="cards" />
         </div>
+        <ul v-reveal="'stagger'" class="levels">
+          <li v-for="d in domains" :key="d.key">
+            <strong>{{ d.name }}</strong>
+            <UiLevelTag :level="d.level" />
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -31,40 +38,93 @@ const homeTitle = computed(() => blocks.value.introProfile?.homeTitle ?? t('home
 <style scoped>
 .cols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) min(330px, 27vw);
+  gap: clamp(40px, 9vw, 150px);
+  align-items: center;
+  /* Room for the cards that stick out behind the first one */
+  padding-right: 46px;
 }
 
-.txt {
-  font-size: 18px;
-}
-
-.levels {
+.about {
   display: grid;
-  gap: 8px;
-  margin: 0;
+  gap: 18px;
+  justify-items: start;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.5;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.lvl {
+.stats li {
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.levels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--surface-sunken);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 24px 20px;
+  margin: clamp(36px, 4.5vw, 64px) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.lvl strong {
-  font: 600 16px/1.2 var(--font-display);
+.levels li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
 }
 
-@media (max-width: 759px) {
+.levels strong {
+  font: 600 17px/1.25 var(--font-display);
+}
+
+@media (max-width: 899px) {
   .cols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    padding: 0;
+  }
+
+  .cards {
+    margin-right: 34px;
+  }
+
+  .levels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .levels li {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .levels strong {
+    font-size: 16px;
+  }
+
+  .levels :deep(.tag) {
+    max-width: 9.5rem;
+    text-align: center;
+    white-space: normal;
   }
 }
 </style>

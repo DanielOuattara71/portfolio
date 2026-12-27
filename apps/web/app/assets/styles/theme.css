@@ -1,0 +1,34 @@
+/* Public site only: values that are not in the design tokens shared with the admin.
+   Direction: CLAUDE.md, "ONDYX, côté donnée". */
+:root {
+  /* Vertical space between home sections */
+  --space-section: clamp(56px, 6.4vw, 96px);
+
+  /* Project covers (sand, ink, orange): same look in both themes, like an image would be */
+  --cover-light: #faf8f3;
+  --cover-dark: #141311;
+  --cover-sand: #ddd5c4;
+  --cover-ink: #1c1a17;
+  --cover-ink-node: #2a2622;
+  --cover-ink-line: #46413a;
+  --cover-ink-text: #f3f0e8;
+
+  /* Halftone mask of the wordmark. The image is twice as wide as the name: its left half is solid, its
+     right half breaks into data dots. Moving it from 0 to 100% turns the full name into data. */
+  --mask-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 20.15' preserveAspectRatio='none'%3E%3Cpath d='M0 0H132.07V20.15H0z'/%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-dasharray='0 1.185'%3E%3Cpath d='M132.663 0.593V21.335' stroke-width='1.667'/%3E%3Cpath d='M133.848 0.593V21.335' stroke-width='1.635'/%3E%3Cpath d='M135.033 0.593V21.335' stroke-width='1.606'/%3E%3Cpath d='M136.219 0.593V21.335' stroke-width='1.579'/%3E%3Cpath d='M137.404 0.593V21.335' stroke-width='1.553'/%3E%3Cpath d='M138.589 0.593V21.335' stroke-width='1.528'/%3E%3Cpath d='M139.774 0.593V21.335' stroke-width='1.505'/%3E%3Cpath d='M140.96 0.593V21.335' stroke-width='1.481'/%3E%3Cpath d='M142.145 0.593V21.335' stroke-width='1.459'/%3E%3Cpath d='M143.33 0.593V21.335' stroke-width='1.437'/%3E%3Cpath d='M144.516 0.593V21.335' stroke-width='1.415'/%3E%3Cpath d='M145.701 0.593V21.335' stroke-width='1.394'/%3E%3Cpath d='M146.886 0.593V21.335' stroke-width='1.373'/%3E%3Cpath d='M148.071 0.593V21.335' stroke-width='1.353'/%3E%3Cpath d='M149.257 0.593V21.335' stroke-width='1.332'/%3E%3Cpath d='M150.442 0.593V21.335' stroke-width='1.312'/%3E%3Cpath d='M151.627 0.593V21.335' stroke-width='1.293'/%3E%3Cpath d='M152.813 0.593V21.335' stroke-width='1.273'/%3E%3Cpath d='M153.998 0.593V21.335' stroke-width='1.254'/%3E%3Cpath d='M155.183 0.593V21.335' stroke-width='1.235'/%3E%3Cpath d='M156.369 0.593V21.335' stroke-width='1.216'/%3E%3Cpath d='M157.554 0.593V21.335' stroke-width='1.197'/%3E%3Cpath d='M158.739 0.593V21.335' stroke-width='1.179'/%3E%3Cpath d='M159.924 0.593V21.335' stroke-width='1.16'/%3E%3Cpath d='M161.11 0.593V21.335' stroke-width='1.142'/%3E%3Cpath d='M162.295 0.593V21.335' stroke-width='1.124'/%3E%3Cpath d='M163.48 0.593V21.335' stroke-width='1.106'/%3E%3Cpath d='M164.666 0.593V21.335' stroke-width='1.088'/%3E%3Cpath d='M165.851 0.593V21.335' stroke-width='1.071'/%3E%3Cpath d='M167.036 0.593V21.335' stroke-width='1.053'/%3E%3Cpath d='M168.221 0.593V21.335' stroke-width='1.036'/%3E%3Cpath d='M169.407 0.593V21.335' stroke-width='1.018'/%3E%3Cpath d='M170.592 0.593V21.335' stroke-width='1.001'/%3E%3Cpath d='M171.777 0.593V21.335' stroke-width='0.984'/%3E%3Cpath d='M172.963 0.593V21.335' stroke-width='0.967'/%3E%3Cpath d='M174.148 0.593V21.335' stroke-width='0.95'/%3E%3Cpath d='M175.333 0.593V21.335' stroke-width='0.933'/%3E%3Cpath d='M176.519 0.593V21.335' stroke-width='0.916'/%3E%3Cpath d='M177.704 0.593V21.335' stroke-width='0.9'/%3E%3Cpath d='M178.889 0.593V21.335' stroke-width='0.883'/%3E%3Cpath d='M180.074 0.593V21.335' stroke-width='0.867'/%3E%3Cpath d='M181.26 0.593V21.335' stroke-width='0.85'/%3E%3Cpath d='M182.445 0.593V21.335' stroke-width='0.834'/%3E%3Cpath d='M183.63 0.593V21.335' stroke-width='0.818'/%3E%3Cpath d='M184.816 0.593V21.335' stroke-width='0.802'/%3E%3Cpath d='M186.001 0.593V21.335' stroke-width='0.786'/%3E%3Cpath d='M187.186 0.593V21.335' stroke-width='0.77'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-theme='dark'] {
+  --cover-ink: #2a2622;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --cover-ink: #2a2622;
+  }
+}
+
+.dots {
+  -webkit-mask: var(--mask-dots) 100% 0 / 200% 100% no-repeat;
+  mask: var(--mask-dots) 100% 0 / 200% 100% no-repeat;
+}

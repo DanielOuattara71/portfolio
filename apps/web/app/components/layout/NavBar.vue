@@ -98,12 +98,14 @@ function onNavClick(item: NavItem) {
 // Hide on scroll down, show on scroll up (motion M-06). Never hidden while focused or with the menu open.
 const header = ref<HTMLElement | null>(null)
 const hidden = ref(false)
+const scrolled = ref(false)
 let lastY = 0
 function onScroll() {
   const y = window.scrollY
   const focusInside = header.value?.contains(document.activeElement) ?? false
   if (!prefersReducedMotion() && y > lastY && y > 140 && !menuOpen.value && !focusInside) hidden.value = true
   else if (y < lastY || y <= 140) hidden.value = false
+  scrolled.value = y > 20
   lastY = y
 }
 function onResize() {
@@ -112,6 +114,7 @@ function onResize() {
 
 onMounted(async () => {
   lastY = window.scrollY
+  scrolled.value = lastY > 20
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
   await updateIndicator(false)
@@ -129,7 +132,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header ref="header" class="hdr" :class="{ 'is-hidden': hidden }" @focusin="hidden = false">
+  <header ref="header" class="hdr" :class="{ 'is-hidden': hidden, 'is-scrolled': scrolled }" @focusin="hidden = false">
     <div class="wrap">
       <div class="row">
         <NuxtLink class="logo" :to="localePath('index')">
@@ -137,7 +140,7 @@ onBeforeUnmount(() => {
           <span class="logo-text">ONDYX<span class="sr-only"> · {{ t('nav.home') }}</span></span>
         </NuxtLink>
 
-        <nav ref="pillNav" class="pill" :aria-label="t('nav.label')">
+        <nav ref="pillNav" class="pill" :class="{ still: !indicator.show }" :aria-label="t('nav.label')">
           <span class="indicator" aria-hidden="true" :style="indicatorStyle"></span>
           <NuxtLink
             v-for="item in navItems"
@@ -197,6 +200,21 @@ onBeforeUnmount(() => {
   z-index: var(--z-header);
   padding-block: 14px;
   pointer-events: none;
+}
+
+/* Soft page-coloured veil behind the menu, so it stays readable over the content */
+.hdr::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -14px;
+  z-index: -1;
+  background: linear-gradient(var(--surface) 62%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.is-scrolled:not(.is-hidden)::before {
+  opacity: 1;
 }
 
 .row {
@@ -286,7 +304,7 @@ onBeforeUnmount(() => {
   padding: 8px 16px;
   border-radius: var(--radius-full);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 14.5px;
   transition: background var(--duration-fast), color var(--duration-fast);
 }
 
@@ -302,6 +320,11 @@ onBeforeUnmount(() => {
 .pill a[aria-current='page'],
 .pill a[aria-current='true'] {
   color: var(--on-marker);
+}
+
+/* Until the moving indicator is placed (loading, no JavaScript), the item carries its own colour. */
+.still a[aria-current] {
+  background: var(--marker);
 }
 
 .right {

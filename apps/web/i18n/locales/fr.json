@@ -42,7 +42,8 @@
     "continue": "Continuer",
     "nextProject": "Projet suivant",
     "backProjects": "Retour aux projets",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "fullProfile": "Lire le profil complet"
   },
   "copy": {
     "email": "Copier l'email",
@@ -95,20 +96,17 @@
     }
   },
   "hero": {
-    "stackLabel": "Portrait et profil. Flèches gauche et droite pour changer de carte.",
+    "stackLabel": "Cartes de présentation. Flèches gauche et droite pour changer de carte.",
     "carousel": "carrousel",
-    "cards": [
-      "portrait",
-      "vue données",
-      "fiche profil"
-    ],
-    "photoAlt": "Portrait (photo à fournir)",
-    "ditherAlt": "Portrait en trame 1 bit",
-    "photoMissing": "à fournir",
+    "cards": {
+      "portrait": "portrait",
+      "record": "fiche",
+      "availability": "disponibilité",
+      "projects": "projets",
+      "count": "{n} étude de cas | {n} études de cas"
+    },
     "prev": "Carte précédente",
-    "next": "Carte suivante",
-    "ribbonLabel": "Technologies utilisées dans mes projets",
-    "updated": "updated"
+    "next": "Carte suivante"
   },
   "fields": {
     "stack": "stack",
@@ -190,6 +188,13 @@
     "insights": {
       "title": "/Insights",
       "lead": "Notes techniques et retours d'expérience."
+    },
+    "tech": {
+      "title": "/Technologies",
+      "techs": "Technologies",
+      "projects": "Projets",
+      "domains": "Domaines",
+      "count": "projet | projets"
     }
   },
   "profilePage": {
@@ -340,5 +345,11 @@
     "titleOutline": "indisponible.",
     "text": "Le site est momentanément indisponible. Réessayez dans quelques minutes.",
     "query": "status > 503 · réessai conseillé"
+  },
+  "flow": {
+    "label": "Schéma : {path}",
+    "and": " et ",
+    "then": ", puis ",
+    "to": "vers"
   }
 }

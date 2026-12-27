@@ -39,10 +39,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKey))
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  min-height: 54px;
+  padding: 0 16px 0 20px;
   border: 1px solid var(--ink);
-  border-radius: 14px;
-  background: var(--surface-sunken);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
   font: 400 15px/1.4 var(--font-data);
 }
 
@@ -53,7 +54,9 @@ label {
 
 input {
   flex: 1;
+  width: 0;
   min-width: 0;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -72,7 +75,7 @@ input::-webkit-search-cancel-button {
 kbd {
   padding: 3px 7px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface-raised);
   color: var(--ink-muted);
   font: inherit;

@@ -44,18 +44,35 @@ export function useTextBlocks() {
   })
 }
 
-/** Skill key → display name (project technologies are stored as skill keys). */
-function useSkillNames() {
+/** A technology with its logo (Simple Icons path and brand colours, from the skill in the admin). */
+export interface TechTile {
+  key: string
+  name: string
+  path: string | null
+  bg: string | null
+  fg: string | null
+}
+
+/** Skill key → name and logo (project technologies are stored as skill keys). */
+function useTechTiles() {
   const content = usePublished()
   const lc = useLocaleCode()
-  return computed(() => new Map(content.value.skills.map((s) => [s.key, s.doc.name[lc.value]])))
+  return computed(
+    () =>
+      new Map<string, TechTile>(
+        content.value.skills.map((s) => [
+          s.key,
+          { key: s.key, name: s.doc.name[lc.value], path: s.doc.ribbon?.path ?? null, bg: s.doc.ribbon?.bg ?? null, fg: s.doc.ribbon?.fg ?? null },
+        ]),
+      ),
+  )
 }
 
 function mediaImage(
   media: Record<string, PublicMedia>,
   id: string | null | undefined,
   lc: Locale,
-): { src: string; srcset: string; alt: string | null } | null {
+): { src: string; srcset: string; alt: string | null; tall: boolean } | null {
   if (!id) return null
   const m = media[id]
   if (!m || m.kind !== 'image' || !m.variants.length) return null
@@ -65,17 +82,20 @@ function mediaImage(
     src: picked.url,
     srcset: sorted.map((v) => `${v.url} ${v.width}w`).join(', '),
     alt: m.alt[lc] ?? null,
+    // Phone captures: shown whole instead of being cropped to their top.
+    tall: picked.height > picked.width,
   }
 }
 
 function projectView(
   p: PublishedEntry<ProjectDoc>,
   lc: Locale,
-  skillNames: Map<string, string>,
+  tiles: Map<string, TechTile>,
   media: Record<string, PublicMedia>,
 ) {
   const d = p.doc
   const cover = mediaImage(media, d.coverId, lc)
+  const tech = d.stack.map((k) => tiles.get(k) ?? { key: k, name: k, path: null, bg: null, fg: null })
   return {
     id: p.key,
     name: d.name[lc],
@@ -83,7 +103,8 @@ function projectView(
     context: d.context,
     solo: d.solo,
     domains: d.domains,
-    stack: d.stack.map((k) => skillNames.get(k) ?? k),
+    tech,
+    stack: tech.map((x) => x.name),
     period: d.period,
     kind: d.kind[lc],
     role: d.role[lc],
@@ -92,6 +113,8 @@ function projectView(
     cover: cover?.src ?? null,
     coverSrcset: cover?.srcset ?? null,
     coverAlt: cover?.alt ?? null,
+    coverTall: cover?.tall ?? false,
+    links: d.links,
     featured: p.featured,
   }
 }
@@ -99,8 +122,8 @@ function projectView(
 export function useProjects() {
   const content = usePublished()
   const lc = useLocaleCode()
-  const names = useSkillNames()
-  return computed(() => content.value.projects.map((p) => projectView(p, lc.value, names.value, content.value.media)))
+  const tiles = useTechTiles()
+  return computed(() => content.value.projects.map((p) => projectView(p, lc.value, tiles.value, content.value.media)))
 }
 export type Project = ReturnType<typeof useProjects>['value'][number]
 
@@ -201,7 +224,7 @@ export function useProjectAlternates() {
 export function useProjectBySlug(slug: Ref<string> | string) {
   const content = usePublished()
   const lc = useLocaleCode()
-  const names = useSkillNames()
+  const tiles = useTechTiles()
   return computed(() => {
     const s = typeof slug === 'string' ? slug : slug.value
     const list = content.value.projects
@@ -214,12 +237,11 @@ export function useProjectBySlug(slug: Ref<string> | string) {
     const gallery = entry.doc.gallery
       .map((g) => {
         const img = mediaImage(content.value.media, g.mediaId, lc.value)
-        return img ? { src: img.src, srcset: img.srcset, alt: img.alt ?? '', caption: g.caption[lc.value] } : null
+        return img ? { src: img.src, srcset: img.srcset, alt: img.alt ?? '', tall: img.tall, caption: g.caption[lc.value] } : null
       })
-      .filter((g): g is { src: string; srcset: string; alt: string; caption: string | null } => !!g)
+      .filter((g) => !!g)
     return {
-      ...projectView(entry, lc.value, names.value, content.value.media),
-      links: entry.doc.links,
+      ...projectView(entry, lc.value, tiles.value, content.value.media),
       seo: entry.doc.seo,
       caseStudy: {
         context: c.context?.[lc.value] ?? null,

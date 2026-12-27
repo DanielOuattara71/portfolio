@@ -51,9 +51,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', place))
 .chips {
   position: relative;
   display: inline-flex;
-  flex-wrap: wrap;
   gap: 2px;
   max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
@@ -73,12 +74,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', place))
 .chip {
   position: relative;
   z-index: 1;
-  padding: 9px 14px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 clamp(14px, 1.2vw, 17px);
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--ink);
-  font: 400 14px/1.2 var(--font-data);
+  font: 400 15px/1.2 var(--font-data);
   cursor: pointer;
   transition: color var(--duration-fast);
 }

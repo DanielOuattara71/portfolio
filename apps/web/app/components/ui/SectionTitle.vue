@@ -25,7 +25,7 @@ onMounted(() => {
   ctx = gsap.context(() => {
     const trigger = { trigger: el, start: 'top 85%', once: true }
     const tl = gsap.timeline({ defaults: { ease: EASE.out }, scrollTrigger: trigger })
-    tl.from('.title-inner', { yPercent: 110, duration: duration.slow })
+    tl.from('.title-inner', { yPercent: 155, duration: duration.slow })
     if (el.querySelector('.count')) tl.from('.count', { opacity: 0, duration: duration.base }, 0.3)
     const lead = el.querySelector('.lead')
     if (lead) {
@@ -53,20 +53,22 @@ onBeforeUnmount(() => ctx?.revert())
   grid-template-columns: auto 1fr;
   align-items: baseline;
   gap: 10px 16px;
-  margin-bottom: var(--space-8);
+  margin-bottom: clamp(24px, 2.8vw, 36px);
 }
 
 .title {
   position: relative;
-  font: 800 clamp(34px, 6vw, 76px)/0.95 var(--font-display);
+  font: 800 clamp(38px, 5.4vw, 84px)/0.95 var(--font-display);
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }
 
 .title-mask {
   display: inline-block;
-  overflow: hidden;
-  padding-block: 0.05em;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  margin-top: -0.18em;
+  padding-top: 0.18em;
   vertical-align: bottom;
 }
 
@@ -82,7 +84,7 @@ onBeforeUnmount(() => ctx?.revert())
 .lead {
   position: relative;
   grid-column: 1 / -1;
-  max-width: 52ch;
+  max-width: 56ch;
   font-size: 18px;
   color: var(--ink-muted);
 }

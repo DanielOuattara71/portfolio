@@ -25,3 +25,5 @@ Le style d'origine est gardé et amélioré, pas remplacé. Deux identités diff
 - Animer `transform`, `opacity`, `clip-path` ou un masque. Contenu visible sans JavaScript, `prefers-reduced-motion` respecté.
 - Une entrée de menu mène à une page, jamais à une ancre (D4, `docs/06-architecture.md`).
 - Valeurs propres au site public : `apps/web/app/assets/styles/theme.css`.
+- Pas de `scroll-behavior: smooth` dans le CSS : ScrollTrigger le réactive partout et le retour arrière glisse depuis le haut. Le défilement doux est réservé aux ancres (`plugins/motion.client.ts`).
+- `data-motion` n'existe que si le visiteur accepte les animations : toute animation CSS doit être placée sous `html[data-motion]`.

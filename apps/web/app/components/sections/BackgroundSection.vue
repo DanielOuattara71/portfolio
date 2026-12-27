@@ -38,21 +38,24 @@ const bgLeadText = computed(() => (bgLead.value ?? []).map((s) => s.text).join('
 
 .rows li {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 6px 20px;
-  padding: 20px 8px;
-  border-bottom: 1px solid var(--line-inverse);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 120px);
+  align-items: center;
+  gap: 6px 32px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line-inverse);
 }
 
 .org {
-  font: 600 22px/1.2 var(--font-display);
-  letter-spacing: -0.02em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font: 700 clamp(23px, 2.8vw, 40px)/1.1 var(--font-display);
+  letter-spacing: -0.03em;
 }
 
 .kind {
-  margin-left: 8px;
-  vertical-align: 4px;
+  letter-spacing: 0;
 }
 
 .role,

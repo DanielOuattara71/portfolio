@@ -1,13 +1,12 @@
 <script setup lang="ts">
-/** Page transition curtain (motion M-07). Driven by composables/usePageTransition.ts. */
+/** Curtain shown when a case study opens (motion M-07). Driven by composables/usePageTransition.ts. */
+const display = useDisplayName()
 </script>
 
 <template>
   <div id="curtain" class="curtain" aria-hidden="true">
-    <div class="route-wrap">
-      <span id="curtain-name" class="route" />
-      <span class="ondyx" aria-hidden="true">ONDYX</span>
-    </div>
+    <span id="curtain-name" class="name" />
+    <UiWordmark :words="display.words" />
   </div>
 </template>
 
@@ -17,30 +16,19 @@
   inset: 0;
   z-index: var(--z-intro);
   display: grid;
-  place-items: center;
-  background: var(--surface-inverse);
+  align-content: end;
+  gap: 1vw;
+  padding: 3vw;
+  background: var(--cover-ink);
   color: var(--ink-inverse);
   clip-path: inset(100% 0% 0% 0%);
   pointer-events: none;
   visibility: hidden;
 }
 
-.route-wrap {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-}
-
-.route {
+.name {
   color: var(--marker);
   font: 600 clamp(20px, 2.4vw, 36px)/1.1 var(--font-display);
   letter-spacing: -0.03em;
-}
-
-.ondyx {
-  font: 800 clamp(46px, 11vw, 148px)/1 var(--font-display);
-  letter-spacing: 0.35em;
-  padding-left: 0.35em;
-  color: var(--ink-inverse);
 }
 </style>

@@ -4,14 +4,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { duration } from '@portfolio/design-tokens/motion'
 
-/** Global footer (design system: Footer; motion M-17; interactions I-15). */
+/** Global footer (design system: Footer; motion M-17). */
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
 const site = useSite()
 const year = new Date().getFullYear()
 const display = useDisplayName()
-const parts = computed(() => display.value.words)
 const blocks = useTextBlocks()
 const footTitle = computed(() => blocks.value.footer?.title ?? t('footer.title'))
 const footAccent = computed(() => blocks.value.footer?.accent ?? t('footer.titleAccent'))
@@ -49,14 +48,12 @@ onMounted(() => {
     if (el.querySelector('.round')) tl.from('.round', { scale: 0.6, rotate: -20, opacity: 0, duration: duration.slow, clearProps: 'scale,rotate,opacity' }, 0.2)
     if (el.querySelector('.socials')) tl.from('.socials > *', { y: 12, opacity: 0, duration: duration.base, stagger: 0.05 }, 0.3)
 
-    // Signature rises with the scroll as the footer enters (desktop only).
-    if (window.matchMedia('(min-width: 900px)').matches) {
-      gsap.from('.word', {
-        yPercent: 30,
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom bottom', scrub: true },
-      })
-    }
+    // The outlined name fills up as the page reaches its end.
+    gsap.fromTo(
+      '.fill',
+      { clipPath: 'inset(0% 100% 0% 0%)' },
+      { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.sign', start: 'top bottom', end: 'bottom bottom-=2%', scrub: true } },
+    )
   }, el)
 })
 
@@ -84,9 +81,11 @@ watch(() => route.fullPath, () => nextTick(() => ScrollTrigger.refresh()))
           <a v-if="site.cvUrl" :href="site.cvUrl">{{ t('cta.cv') }}</a>
         </div>
 
-        <div v-if="parts.length" class="word" aria-hidden="true">
-          <span class="outline-text">{{ parts[0] }}</span>
-          <span>{{ parts.slice(1).join(' ') }}</span>
+        <div class="sign">
+          <UiWordmark class="outline" :words="display.words" />
+          <div class="fill" :class="{ dots: display.words.length === 1 && display.text.length >= 4 && display.text.length <= 7 }">
+            <UiWordmark :words="display.words" />
+          </div>
         </div>
 
         <div class="legal">
@@ -112,7 +111,7 @@ watch(() => route.fullPath, () => nextTick(() => ScrollTrigger.refresh()))
 .panel {
   display: grid;
   gap: 36px;
-  padding: clamp(22px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 56px);
   border-radius: var(--radius-2xl);
   background: var(--surface-inverse);
   color: var(--ink-inverse);
@@ -123,20 +122,20 @@ watch(() => route.fullPath, () => nextTick(() => ScrollTrigger.refresh()))
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 24px;
 }
 
 h2 {
-  max-width: 14ch;
-  font: 700 clamp(32px, 5.4vw, 72px)/1 var(--font-display);
-  letter-spacing: -0.04em;
+  max-width: 15ch;
+  font: 700 clamp(36px, 6vw, 92px)/1.08 var(--font-display);
+  letter-spacing: -0.045em;
 }
 
 .round {
   flex: none;
-  width: 150px;
-  height: 150px;
+  width: clamp(130px, 13vw, 190px);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -144,8 +143,8 @@ h2 {
   color: var(--on-marker);
   text-align: center;
   text-decoration: none;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 18px;
 }
 
 .arrow {
@@ -161,7 +160,7 @@ h2 {
 
 .socials a,
 .socials button {
-  padding: 9px 14px;
+  padding: 14px 18px;
   border: 1px solid var(--line-inverse);
   border-radius: var(--radius-full);
   background: transparent;
@@ -176,29 +175,18 @@ h2 {
   border-color: var(--marker);
 }
 
-.word {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.2em;
-  font: 800 clamp(44px, 12.4vw, 190px)/0.85 var(--font-display);
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+.sign {
+  position: relative;
 }
 
-.word span {
-  transition: color var(--duration-base) var(--ease-out), -webkit-text-stroke-color var(--duration-base);
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink-inverse-muted);
 }
 
-/* Outline / fill swap on hover (I-15), pointer devices only */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .word:hover span:first-child {
-    color: var(--ink-inverse);
-  }
-
-  .word:hover span:last-child {
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--ink-inverse);
-  }
+.fill {
+  position: absolute;
+  inset: 0;
 }
 
 .legal {

@@ -62,7 +62,8 @@ function onClick(e: MouseEvent) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 13px var(--space-5);
+  min-height: 50px;
+  padding: 12px 22px;
   border: 1px solid var(--ink);
   border-radius: var(--radius-full);
   font: 600 15px/1.3 var(--font-body);
@@ -78,7 +79,6 @@ function onClick(e: MouseEvent) {
 .btn--primary {
   background: var(--ink);
   color: var(--on-ink);
-  box-shadow: var(--shadow-button);
 }
 
 .btn--secondary {
@@ -115,11 +115,11 @@ function onClick(e: MouseEvent) {
 .ico {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--marker);
   color: var(--on-marker);
-  font-size: 12px;
+  font-size: 13px;
 }
 </style>

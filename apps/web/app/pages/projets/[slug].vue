@@ -89,7 +89,7 @@ const tocSections = computed(() => {
 const activeId = ref<SectionKey | null>(null)
 const article = ref<HTMLElement | null>(null)
 const progress = ref(0)
-const lightbox = ref<string | null>(null)
+const lightbox = ref<{ src: string; alt: string } | null>(null)
 const dialog = ref<HTMLDialogElement | null>(null)
 
 function updateProgress() {
@@ -99,8 +99,8 @@ function updateProgress() {
   progress.value = total > 0 ? Math.min(100, Math.max(0, Math.round((-rect.top / total) * 100))) : 0
 }
 
-function openLightbox(src: string) {
-  lightbox.value = src
+function openLightbox(src: string, alt: string) {
+  lightbox.value = { src, alt }
   dialog.value?.showModal()
 }
 function closeLightbox() {
@@ -314,7 +314,8 @@ usePageSeo({
                 type="button"
                 class="shot"
                 :aria-label="g.alt || `${t('case.galleryAlt')} ${i + 1}`"
-                @click="openLightbox(g.src)"
+                :class="{ tall: g.tall }"
+                @click="openLightbox(g.src, g.alt || `${t('case.galleryAlt')} ${i + 1}`)"
               >
                 <img :src="g.src" :srcset="g.srcset" :alt="g.alt || `${t('case.galleryAlt')} ${i + 1}`" loading="lazy" decoding="async" />
               </button>
@@ -330,15 +331,13 @@ usePageSeo({
       </article>
     </div>
 
-    <NuxtLink
-      v-if="next"
-      class="wrap next is-inverse"
-      :to="localePath({ name: 'projets-slug', params: { slug: next.slug } })"
-    >
-      <span class="next-label">{{ t('case.next') }}</span>
-      <span class="next-name">{{ next.name }}</span>
-      <span class="next-tag">{{ next.tagline }}</span>
-    </NuxtLink>
+    <div v-if="next" class="wrap">
+      <NuxtLink class="next is-inverse" :to="localePath({ name: 'projets-slug', params: { slug: next.slug } })">
+        <span class="next-label">{{ t('case.next') }}</span>
+        <span class="next-name">{{ next.name }}</span>
+        <span class="next-tag">{{ next.tagline }}</span>
+      </NuxtLink>
+    </div>
 
     <div class="progress" :aria-label="t('case.readProgress')" role="img">
       <svg viewBox="0 0 36 36" aria-hidden="true">
@@ -350,7 +349,7 @@ usePageSeo({
 
     <dialog ref="dialog" class="lightbox" @click.self="closeLightbox" @close="lightbox = null">
       <button type="button" class="close" :aria-label="t('nav.close')" @click="closeLightbox">×</button>
-      <img v-if="lightbox" :src="lightbox" :alt="t('case.galleryAlt')" />
+      <img v-if="lightbox" :src="lightbox.src" :alt="lightbox.alt" />
     </dialog>
   </div>
 </template>
@@ -601,6 +600,12 @@ tbody th {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Phone captures are shown whole */
+.shot.tall img {
+  padding: 12px;
+  object-fit: contain;
 }
 
 .shot:hover img {

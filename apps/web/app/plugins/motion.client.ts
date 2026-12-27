@@ -30,6 +30,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   function sync() {
     state.value = { ...state.value, reduced: reduceMq.matches, fine: fineMq.matches }
+    // Without the attribute, every CSS animation of the site is off and contents are at rest.
+    if (reduceMq.matches) delete document.documentElement.dataset.motion
     const wantSmooth = !reduceMq.matches // reduced-motion still wins: OS setting keeps scroll native
     if (wantSmooth && !lenis && !lenisLoading) {
       // Loaded on demand: touch devices never download it.
@@ -61,7 +63,16 @@ export default defineNuxtPlugin((nuxtApp) => {
     popped = true
   })
   const router = useRouter()
-  router.beforeEach(() => {
+  // Smooth scrolling is for anchors inside a page. It is not set in the stylesheet: a page change must
+  // set the position at once, so the back button returns exactly where the visitor was. (ScrollTrigger
+  // also forces "smooth" back on when it finds it in the stylesheet.)
+  const root = document.documentElement
+  window.addEventListener('click', (e) => {
+    const anchor = e.target instanceof Element && e.target.closest('a[href*="#"]')
+    root.style.scrollBehavior = anchor && !reduceMq.matches ? 'smooth' : ''
+  }, true)
+  router.beforeEach((to, from) => {
+    if (to.path !== from.path) root.style.scrollBehavior = ''
     if (popped) {
       kind.value = 'fade'
       popped = false
@@ -86,7 +97,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   nuxtApp.hook('app:mounted', () => {
     state.value = { ...state.value, ready: true }
-    document.documentElement.dataset.motion = 'ready'
+    if (!reduceMq.matches) document.documentElement.dataset.motion = 'ready'
   })
 
   return {

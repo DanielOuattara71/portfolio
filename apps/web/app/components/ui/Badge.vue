@@ -16,6 +16,7 @@ withDefaults(defineProps<{ variant?: 'default' | 'id' | 'kind' }>(), { variant: 
   background: var(--surface-raised);
   color: var(--ink);
   font: 500 13px/1.3 var(--font-data);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .badge--id,

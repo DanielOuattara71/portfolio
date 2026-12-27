@@ -6,10 +6,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
   background: var(--surface);
@@ -57,6 +53,10 @@ button, input, textarea, select {
   outline-color: var(--focus-ring-on-marker);
 }
 
+main {
+  overflow-x: clip;
+}
+
 main:focus {
   outline: none;
 }
@@ -78,13 +78,13 @@ main :where([id]) {
 .sec {
   position: relative;
   z-index: 2;
-  padding-block: var(--space-12);
+  padding-block: calc(var(--space-section) / 2);
 }
 
 .panel {
   position: relative;
   overflow: hidden;
-  padding: clamp(22px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 56px);
   border-radius: var(--radius-2xl);
 }
 

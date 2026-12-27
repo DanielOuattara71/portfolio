@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** /SERVICES: one open row at a time, the first open on load (design system: ServiceAccordion; M-14). */
-withDefaults(defineProps<{ showLink?: boolean }>(), { showLink: true })
 const { t } = useI18n()
+const localePath = useLocalePath()
 const services = useServices()
 const open = ref(0)
 const blocks = useTextBlocks()
@@ -38,16 +38,25 @@ function toggle(i: number) {
                 @click="toggle(i)"
               >
                 <span class="t">{{ s.title }}</span>
-                <span class="ic" aria-hidden="true">+</span>
+                <span class="ic" aria-hidden="true" />
               </button>
             </h3>
             <div :id="`svc-p-${i}`" class="content" role="region" :aria-labelledby="`svc-h-${i}`">
               <div>
                 <div class="box is-inverse">
-                  <p>{{ s.description }}</p>
-                  <ul class="cases">
-                    <li v-for="c in s.cases" :key="c">{{ c }}</li>
-                  </ul>
+                  <div>
+                    <p class="what">{{ s.description }}</p>
+                    <ul class="cases">
+                      <li v-for="c in s.cases" :key="c">{{ c }}</li>
+                    </ul>
+                  </div>
+                  <dl class="more-info">
+                    <div v-if="s.deliverables"><dt>{{ t('fields.deliverables') }}</dt><dd>{{ s.deliverables }}</dd></div>
+                    <div v-if="s.projects.length">
+                      <dt>{{ t('fields.projects') }}</dt>
+                      <dd class="linked"><NuxtLink v-for="p in s.projects" :key="p.id" :to="localePath({ name: 'projets-slug', params: { slug: p.slug } })">{{ p.name }}</NuxtLink></dd>
+                    </div>
+                  </dl>
                 </div>
               </div>
             </div>
@@ -80,7 +89,7 @@ h3 {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 20px 4px;
+  padding: 22px 0;
   border: 0;
   background: transparent;
   text-align: left;
@@ -88,27 +97,47 @@ h3 {
 }
 
 .t {
-  font: 600 clamp(20px, 3.4vw, 40px)/1.05 var(--font-display);
-  letter-spacing: -0.035em;
+  font: 600 clamp(21px, 3.7vw, 52px)/1.05 var(--font-display);
+  letter-spacing: -0.04em;
   text-transform: uppercase;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .head:hover .t {
+    transform: translateX(12px);
+  }
 }
 
 .ic {
+  position: relative;
   flex: none;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
+  width: 48px;
+  height: 48px;
   border: 1px solid var(--ink);
   border-radius: 50%;
   transition: transform var(--duration-base) var(--ease-out), background var(--duration-fast);
+}
+
+.ic::before,
+.ic::after {
+  content: '';
+  position: absolute;
+  inset: 50% 15px auto;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+}
+
+.ic::after {
+  transform: rotate(90deg);
 }
 
 .open .ic {
   transform: rotate(45deg);
   background: var(--marker);
   color: var(--on-marker);
-  border-color: var(--on-marker);
+  border-color: var(--marker);
 }
 
 .content {
@@ -133,23 +162,92 @@ li:not(.open) .content > div {
 
 .box {
   display: grid;
-  gap: 8px;
-  margin: 0 0 20px;
-  padding: 22px;
-  border-radius: var(--radius-lg);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  margin-bottom: 24px;
+  padding: clamp(20px, 2.6vw, 36px);
+  border-radius: 20px;
 }
 
-.box p,
-.cases {
-  max-width: 60ch;
-  color: var(--ink-inverse-muted);
-  font-size: 15px;
+.what {
+  margin-bottom: 14px;
+  font: 500 clamp(18px, 1.6vw, 23px)/1.35 var(--font-body);
 }
 
 .cases {
-  display: grid;
-  gap: 4px;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-inverse-muted);
+}
+
+.cases li {
+  position: relative;
+  padding-block: 4px;
+  padding-left: 20px;
+}
+
+.cases li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.95em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marker);
+}
+
+.more-info {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.more-info div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.more-info dt {
+  color: var(--ink-inverse-muted);
+}
+
+.more-info dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.linked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+/* Touch targets of at least 24px high (WCAG 2.5.8). */
+.linked a {
+  display: inline-block;
+  padding-block: 3px;
+  margin-top: -3px;
+}
+
+@media (max-width: 899px) {
+  .box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ic {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ic::before,
+  .ic::after {
+    inset-inline: 13px;
+  }
 }
 </style>

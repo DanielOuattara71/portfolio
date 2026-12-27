@@ -42,7 +42,8 @@
     "continue": "Continue",
     "nextProject": "Next project",
     "backProjects": "Back to projects",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "fullProfile": "Read the full profile"
   },
   "copy": {
     "email": "Copy email",
@@ -95,20 +96,17 @@
     }
   },
   "hero": {
-    "stackLabel": "Portrait and profile. Use left and right arrows to change card.",
+    "stackLabel": "Presentation cards. Left and right arrows change card.",
     "carousel": "carousel",
-    "cards": [
-      "portrait",
-      "data view",
-      "profile card"
-    ],
-    "photoAlt": "Portrait (photo coming)",
-    "ditherAlt": "Portrait as a 1-bit dither",
-    "photoMissing": "coming",
+    "cards": {
+      "portrait": "portrait",
+      "record": "record",
+      "availability": "availability",
+      "projects": "projects",
+      "count": "{n} case study | {n} case studies"
+    },
     "prev": "Previous card",
-    "next": "Next card",
-    "ribbonLabel": "Technologies I've used in my projects",
-    "updated": "updated"
+    "next": "Next card"
   },
   "fields": {
     "stack": "stack",
@@ -190,6 +188,13 @@
     "insights": {
       "title": "/Insights",
       "lead": "Technical notes and lessons from my projects."
+    },
+    "tech": {
+      "title": "/Technologies",
+      "techs": "Technologies",
+      "projects": "Projects",
+      "domains": "Fields",
+      "count": "project | projects"
     }
   },
   "profilePage": {
@@ -340,5 +345,11 @@
     "titleOutline": "unavailable.",
     "text": "The site is temporarily unavailable. Please try again in a few minutes.",
     "query": "status > 503 · please retry"
+  },
+  "flow": {
+    "label": "Diagram: {path}",
+    "and": " and ",
+    "then": ", then ",
+    "to": "to"
   }
 }
