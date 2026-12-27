@@ -72,6 +72,8 @@ pnpm --filter @portfolio/api db:seed:blocks   # importe les blocs de texte (idem
 pnpm --filter @portfolio/api admin:create -- --email VOTRE@EMAIL.FR --name "Ton Nom"
 ```
 
+> Si une commande échoue avec `ETIMEDOUT`, ajoutez devant : `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=5000`. Node abandonne après 250 ms, trop court pour joindre la base au Brésil.
+
 > Les étapes 4 et 5 écrivent dans `DATABASE_URL` ; elles sont **idempotentes** — vous pouvez les rejouer, mais la 1ère (migrate) ne rejoue pas deux fois.
 
 ### 2.5 Créer le rôle restreint `app` (recommandé — `admin:create` et `audit_log`)
@@ -112,10 +114,11 @@ grant select, insert, update on content_item, content_version, media, contact_me
 1. Dashboard Vercel → **Add New… → Project** → **Import Git Repository** → `DanielOuattara71/portfolio`.
 2. **Root Directory** : saisissez `apps/web` (et **jamais** la racine).
 3. **Framework** : Nuxt — détecté automatiquement. **Root Directory est critique.**
+   `apps/web/vercel.json` et `apps/admin/vercel.json` construisent d'abord les jetons de design (`turbo run build`) : ne pas remplacer la commande de construction.
 4. Avant d'appuyer sur **Deploy**, configurez les variables pour ce projet d'abord (§3.4) ; déployez avec ces variables (on ne déploie pas à vide).
 
 Répétez §3.2 pour :
-- `portfolio-api` → `apps/api`, Framework : **Other**.
+- `portfolio-api` → `apps/api`. Ne rien choisir à la main : `apps/api/vercel.json` fixe le framework (Hono), la construction (`build-vercel.mjs`, un seul fichier) et la région São Paulo, à côté de la base Neon.
 - `portfolio-admin` → `apps/admin`, **Root Directory** `apps/admin`.
 
 ### 3.3 Variables d'environnement (à saisir dans chaque projet, Vercel > projet > Settings > Environment Variables)
