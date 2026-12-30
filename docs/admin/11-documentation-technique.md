@@ -12,7 +12,7 @@ l'existant à l'issue des modules 1 à 11.
 | Pièce | Rôle | Porte / origine |
 |---|---|---|
 | `apps/api` | Contenu, médias, auth, inbox, monitoring, sauvegardes, maintenance (`src/index.ts` = entrée Vercel, `src/dev.ts` = serveur local) | 8787 |
-| `apps/web` | Site public Nuxt 4, lit le contenu publié de l'API (cache 60 s), revalidation | 3000 |
+| `apps/web` | Site public Nuxt 4, lit le contenu publié de l'API. Sur Vercel, une copie prête de chaque page (`isr` dans `nuxt.config.ts`), renouvelée après une publication ou, au-delà de 60 s, à la visite suivante | 3000 |
 | `apps/admin` | Admin Nuxt 4, sans SSR, jamais indexée, proxy `/api/**` → API | 3002 |
 | `packages/shared` | Schémas Zod des contenus + permissions, sans build | — |
 | `packages/design-tokens` | `tokens.json` → `dist/tokens.css` (seules valeurs de couleur/motion) | — |

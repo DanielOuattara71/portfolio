@@ -74,7 +74,16 @@ export default defineNuxtConfig({
 
   // Production security headers (step 20). The CSP starts in report-only Vercel-side when required;
   // the static headers below never carry a secret and stay identical in dev/prod.
+  // Pages carry their own content: no second file to fetch, and to keep in step, for each ready copy.
+  experimental: { payloadExtraction: false },
+
   routeRules: {
+    // On Vercel, a ready copy of each page is served at once, even after days without a visit, and renewed
+    // behind the scenes when it is over a minute old. A publication renews them all (server/api/_revalidate).
+    // '/fr/**' leaves '/fr' out on Vercel. No query makes a copy of its own: see nitro.vercel for those that matter.
+    ...Object.fromEntries(['/fr', '/fr/**', '/en', '/en/**'].map((path) => [path, { isr: { expiration: 60, allowQuery: [] } }])),
+    '/fr/cv': { isr: false },
+    '/en/cv': { isr: false },
     '/**': {
       headers: {
         'X-Frame-Options': 'DENY',
@@ -89,6 +98,14 @@ export default defineNuxtConfig({
   // other Node host and keeps local Lighthouse runs realistic.
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
+    vercel: {
+      config: {
+        // Lets _revalidate renew the ready copies. Read at build time, same value as at run time.
+        bypassToken: process.env.NUXT_REVALIDATE_TOKEN,
+        // Never from a ready copy: private previews, and pages that open with a search or a form filled in.
+        routes: ['apercu', 'q', 'profile', 'types'].map((key) => ({ src: '/(?:fr|en)(?:/.*)?', has: [{ type: 'query', key }], dest: '/__fallback' })),
+      },
+    },
   },
 
   typescript: {
