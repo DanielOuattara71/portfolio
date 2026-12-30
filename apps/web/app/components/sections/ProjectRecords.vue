@@ -88,4 +88,15 @@ const TONES = ['sand', 'ink', 'sand', 'orange', 'ink'] as const
     grid-column: auto;
   }
 }
+
+/* Phones: the filters are as wide as the search field */
+@media (max-width: 479px) {
+  .tools :deep(.chips) {
+    width: 100%;
+  }
+
+  .tools :deep(.chip) {
+    flex: 1 0 auto;
+  }
+}
 </style>

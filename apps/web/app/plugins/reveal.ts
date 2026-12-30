@@ -19,8 +19,9 @@ const reveal: Directive<RevealEl, RevealKind | undefined> = {
 
     if (kind === 'lines') {
       const split = SplitText.create(el, { type: 'lines', mask: 'lines', aria: 'none' })
+      openMasks(split.masks)
       const tween = gsap.from(split.lines, {
-        yPercent: 110,
+        yPercent: LINE_START,
         duration: 0.8,
         stagger: 0.06,
         ease: EASE.out,

@@ -81,4 +81,11 @@ kbd {
   font: inherit;
   font-size: 13px;
 }
+
+/* Keyboard shortcut: no use on a touch screen */
+@media (hover: none) {
+  kbd {
+    display: none;
+  }
+}
 </style>

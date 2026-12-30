@@ -89,7 +89,7 @@ const target = computed(() =>
 }
 
 h2 {
-  font: 800 clamp(36px, 5.2vw, 80px)/1 var(--font-display);
+  font: 800 clamp(min(36px, 9.4vw), 5.2vw, 80px)/1 var(--font-display);
   letter-spacing: -0.045em;
 }
 
@@ -107,7 +107,9 @@ h2 :deep(.acc) {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Three per row, two when the longest word (automatisation) would not fit */
+  grid-template-columns: repeat(auto-fit, minmax(max(160px, (100% - 20px) / 3), 1fr));
+  align-content: start;
   gap: 10px;
 }
 
@@ -152,10 +154,12 @@ h2 :deep(.acc) {
 .l {
   max-width: 100%;
   font: 700 16px/1.2 var(--font-body);
-  hyphens: auto;
 }
 
+/* Above the tiles while they rise into place */
 .go {
+  position: relative;
+  z-index: 1;
   grid-column: 2;
   display: flex;
   flex-wrap: wrap;
@@ -180,17 +184,30 @@ h2 :deep(.acc) {
     grid-column: 1;
   }
 
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .tile {
     min-height: 104px;
     padding: 14px;
   }
+}
 
-  .l {
-    font-size: 15px;
+/* Phones: one choice per line, dot and name side by side, no word is ever split. */
+@media (max-width: 479px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .tile {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 16px;
+  }
+
+  .k {
+    flex: none;
   }
 }
 </style>

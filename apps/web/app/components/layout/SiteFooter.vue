@@ -38,12 +38,13 @@ onMounted(() => {
   const el = root.value
   ctx = gsap.context(() => {
     const split = SplitText.create(el.querySelector('h2'), { type: 'lines', mask: 'lines', aria: 'none' })
+    openMasks(split.masks)
     const tl = gsap.timeline({
       defaults: { ease: EASE.out },
       scrollTrigger: { trigger: el, start: 'top 80%', once: true },
       onComplete: () => split.revert(),
     })
-    tl.from(split.lines, { yPercent: 110, duration: duration.slow, stagger: 0.06 })
+    tl.from(split.lines, { yPercent: LINE_START, duration: duration.slow, stagger: 0.06 })
     // Both are optional (no round button on Contact, no links until they are set in the admin).
     if (el.querySelector('.round')) tl.from('.round', { scale: 0.6, rotate: -20, opacity: 0, duration: duration.slow, clearProps: 'scale,rotate,opacity' }, 0.2)
     if (el.querySelector('.socials')) tl.from('.socials > *', { y: 12, opacity: 0, duration: duration.base, stagger: 0.05 }, 0.3)
@@ -193,6 +194,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
   font: 400 14px/1.4 var(--font-data);
   color: var(--ink-inverse-muted);

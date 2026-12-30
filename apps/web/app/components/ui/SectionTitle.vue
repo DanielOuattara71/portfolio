@@ -58,7 +58,8 @@ onBeforeUnmount(() => ctx?.revert())
 
 .title {
   position: relative;
-  font: 800 clamp(38px, 5.4vw, 84px)/0.95 var(--font-display);
+  /* Small phones: the longest title (/COMPÉTENCES) stays inside its panel. */
+  font: 800 clamp(min(38px, 9.8vw), 5.4vw, 84px)/0.95 var(--font-display);
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }

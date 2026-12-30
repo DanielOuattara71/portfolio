@@ -284,4 +284,15 @@ html[data-motion] .graph.seen path {
     font-size: 14px;
   }
 }
+
+/* No room for the logos: whole names and visible wires come first */
+@media (max-width: 349px) {
+  .graph {
+    grid-template-columns: minmax(0, 112px) minmax(0, 104px);
+  }
+
+  .node :deep(.ti) {
+    display: none;
+  }
+}
 </style>

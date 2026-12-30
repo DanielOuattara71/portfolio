@@ -161,6 +161,7 @@ function onKey(e: KeyboardEvent) {
 <style scoped>
 .stack {
   position: relative;
+  max-width: 330px;
 }
 
 .cards {
@@ -169,6 +170,12 @@ function onKey(e: KeyboardEvent) {
   cursor: grab;
   touch-action: pan-y;
   border-radius: var(--radius-xl);
+}
+
+/* Narrow phones: the record keeps its last line. Width set, or the ratio would widen the card with it. */
+.stack > .cards {
+  width: 100%;
+  min-height: 330px;
 }
 
 .pc {
@@ -257,8 +264,8 @@ dd {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle, currentColor 1.5px, transparent 1.8px) 0 0 / 9px 9px;
-  -webkit-mask: linear-gradient(200deg, #000 5%, transparent 55%);
-  mask: linear-gradient(200deg, #000 5%, transparent 55%);
+  -webkit-mask: linear-gradient(225deg, #000 5%, transparent 50%);
+  mask: linear-gradient(225deg, #000 5%, transparent 50%);
 }
 
 .dot {

@@ -12,7 +12,7 @@ const accented = computed(() => /[À-ÖØ-Þ]/.test(props.words.join('').toUpper
 <template>
   <span class="wm" :class="{ rise, accented }" :style="{ '--wm': size }" aria-hidden="true">
     <span v-for="(word, w) in words" :key="w" class="line">
-      <span v-for="(letter, i) in [...word]" :key="i" class="l" :style="{ '--i': i + w * 3 }"><span>{{ letter }}</span></span>
+      <span v-for="(letter, i) in [...word]" :key="i" class="l" :style="{ '--i': i + w * 3 }"><span :style="{ margin: letterTrim([...word], i) }">{{ letter }}</span></span>
     </span>
   </span>
 </template>
@@ -38,16 +38,17 @@ const accented = computed(() => /[À-ÖØ-Þ]/.test(props.words.join('').toUpper
   margin-top: 0.06em;
 }
 
+/* Cut top and bottom only, for the letters to rise: a cut on the sides would trim the Y and the X. */
 .l {
   display: block;
-  overflow: clip;
+  overflow-x: visible;
+  overflow-y: clip;
   overflow-clip-margin: 2px;
   padding-block: 0.025em;
 }
 
 .l > span {
   display: block;
-  margin-inline: -0.035em;
 }
 
 html[data-motion] .rise .l > span {

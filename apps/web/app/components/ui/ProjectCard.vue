@@ -17,7 +17,7 @@ const localePath = useLocalePath()
 const drawn = computed(() => drawnFlow(props.project, lc.value))
 
 const fields = computed(() => [
-  { label: t('fields.stack'), value: props.project.stack.length ? props.project.stack.join(' · ') : null },
+  { label: t('fields.stack'), value: stackLine(props.project.stack) },
   { label: t('fields.role'), value: props.project.role },
   { label: t('fields.period'), value: props.project.period },
 ])

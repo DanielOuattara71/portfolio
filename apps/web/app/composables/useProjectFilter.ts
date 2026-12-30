@@ -26,7 +26,8 @@ export function useProjectFilter(projects: Ref<Project[]>, container: Ref<HTMLEl
 
   const options = computed(() => [
     { value: 'all' as const, label: t('domains.all'), count: projects.value.length },
-    ...DOMAINS.map((d) => ({ value: d, label: t(`domains.${d}`), count: projects.value.filter((p) => p.domains.includes(d)).length })),
+    // A field without any project would only lead to an empty list: it appears with its first project.
+    ...DOMAINS.map((d) => ({ value: d, label: t(`domains.${d}`), count: projects.value.filter((p) => p.domains.includes(d)).length })).filter((o) => o.count > 0),
   ])
 
   // Capture positions before the DOM changes, animate after.

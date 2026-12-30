@@ -86,7 +86,7 @@ const facts = computed(() =>
   [
     { label: t('fields.role'), value: project.value!.role },
     { label: t('fields.period'), value: project.value!.period },
-    { label: t('fields.stack'), value: project.value!.stack.length ? project.value!.stack.join(' · ') : null },
+    { label: t('fields.stack'), value: stackLine(project.value!.stack) },
   ].filter((f) => f.value),
 )
 
@@ -324,7 +324,7 @@ usePageSeo({
       </NuxtLink>
     </div>
 
-    <div class="progress" :aria-label="t('case.readProgress')" role="img">
+    <div class="progress" :class="{ idle: !progress }" :aria-label="t('case.readProgress')" role="img">
       <svg viewBox="0 0 36 36" aria-hidden="true">
         <circle class="track" cx="18" cy="18" r="15.5" />
         <circle class="bar" cx="18" cy="18" r="15.5" :style="{ strokeDashoffset: `${97.4 - (97.4 * progress) / 100}` }" />
@@ -387,6 +387,8 @@ usePageSeo({
   margin: 0;
   font: 800 clamp(44px, 8.4vw, 132px)/0.94 var(--font-display);
   letter-spacing: -0.05em;
+  /* Room for the tail of a "g" on the last line, above the tagline */
+  padding-bottom: 0.1em;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -444,6 +446,11 @@ usePageSeo({
 
 .body.alone {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* No table of contents: the technologies use the whole line. Texts keep their own width. */
+.body.alone .content {
+  max-width: none;
 }
 
 .toc {
@@ -749,6 +756,12 @@ figcaption {
   width: 48px;
   height: 48px;
   color: var(--ink);
+  transition: opacity var(--duration-fast);
+}
+
+/* Nothing read yet: "0%" would only cover the page */
+.progress.idle {
+  opacity: 0;
 }
 
 .progress svg {

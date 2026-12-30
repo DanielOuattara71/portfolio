@@ -8,8 +8,29 @@ function readTheme(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
+/**
+ * Browser bar (phones) in the colour of the page. --surface of each theme on the server, then the one
+ * in use: the visitor may have chosen the theme their system does not have.
+ */
+const SURFACE = { light: '#f3f0e8', dark: '#141311' }
+const bar = ref('')
+function paintBrowserBar() {
+  bar.value = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+}
+useHead(() => ({
+  meta: (['light', 'dark'] as const).map((s) => ({
+    key: `bar-${s}`,
+    // Unhead does not write it for a meta: without it, the browser adds a second pair of tags.
+    'data-hid': `bar-${s}`,
+    name: 'theme-color',
+    media: `(prefers-color-scheme: ${s})`,
+    content: bar.value || SURFACE[s],
+  })),
+}))
+
 onMounted(() => {
   isDark.value = readTheme()
+  paintBrowserBar()
 })
 
 /** Circular reveal from the button (View Transitions), plain switch otherwise. */
@@ -18,6 +39,7 @@ function toggle(event: MouseEvent) {
   const apply = () => {
     document.documentElement.dataset.theme = next
     isDark.value = next === 'dark'
+    paintBrowserBar()
     try {
       localStorage.setItem('theme', next)
     } catch {

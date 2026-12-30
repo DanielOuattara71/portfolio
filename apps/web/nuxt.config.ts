@@ -24,7 +24,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      meta: [{ name: 'theme-color', content: '#f3f0e8' }],
+      // theme-color follows the theme: see ThemeToggle.vue.
       script: [
         {
           // Before first paint: saved theme, and motion flags (no flash of content that is about to animate).

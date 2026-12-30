@@ -221,6 +221,31 @@ html[data-motion] .seen .signal {
   }
 }
 
+/* Large cover (case study): the diagram grows with its frame. */
+@container cover (min-width: 1000px) {
+  .flow {
+    gap: 7cqw;
+    font-size: clamp(20px, 1.75cqw, 26px);
+  }
+
+  .flow .col {
+    gap: 18px;
+  }
+
+  .n4 {
+    gap: 4cqw;
+    font-size: clamp(18px, 1.55cqw, 23px);
+  }
+
+  .auto {
+    font-size: clamp(16px, 1.5cqw, 21px);
+  }
+
+  .auto .col {
+    gap: 12px;
+  }
+}
+
 /* Four steps in a row just fit: less padding, so no name is cut. */
 @container cover (min-width: 641px) and (max-width: 720px) {
   .n4 {
@@ -234,7 +259,7 @@ html[data-motion] .seen .signal {
   }
 }
 
-/* Narrow cover: the flow goes from top to bottom. Two columns always fit side by side. */
+/* Narrow cover: the flow goes from top to bottom. Two columns stay side by side. */
 @container cover (max-width: 640px) {
   .n3,
   .n4 {
@@ -292,14 +317,20 @@ html[data-motion] .seen .signal {
 
 @container cover (max-width: 420px) {
   .n2 {
-    gap: 26px;
-    padding: 24px 12px;
+    gap: 22px;
+    padding: 24px 10px;
   }
 
   .n2 .node {
     min-height: 0;
-    padding: 12px 11px;
+    padding: 12px 10px;
     gap: 8px;
+  }
+
+  /* A long name goes to a second line instead of ending with "…" */
+  .n2 b {
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .n2 .node :deep(.ti) {
@@ -309,6 +340,31 @@ html[data-motion] .seen .signal {
   .auto.n3 .node {
     padding-inline: 9px;
     font-size: 13px;
+  }
+}
+
+@container cover (max-width: 300px) {
+  .n2 {
+    gap: 16px;
+    font-size: 13px;
+  }
+
+  .n3 {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .n3 .col {
+    gap: 6px;
+  }
+
+  .n3 .node {
+    gap: 6px;
+    padding: 7px 6px;
+  }
+
+  .n3 .node :deep(.ti) {
+    --size: 22px;
   }
 }
 

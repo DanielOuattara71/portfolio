@@ -75,7 +75,7 @@ usePageSeo({ title: () => blocks.value.seoProfile?.title ?? t('pages.profile.tit
                   <p class="role">{{ item.role }}</p>
                   <p v-if="item.details" class="details">{{ item.details }}</p>
                   <NuxtLink v-if="item.project" class="more" :to="localePath({ name: 'projets-slug', params: { slug: item.project.slug } })">
-                    {{ t('profilePage.caseStudy', { name: item.project.name }) }} →
+                    {{ t('profilePage.caseStudy', { name: item.project.name }) }}&nbsp;→
                   </NuxtLink>
                 </div>
                 <p class="when">{{ item.period }}</p>
@@ -240,8 +240,9 @@ h4 {
     padding: 0;
   }
 
+  /* The tilted cards at the back stay on screen */
   .cards {
-    margin-right: 34px;
+    margin-right: 46px;
   }
 
   .timeline > li {
@@ -250,6 +251,19 @@ h4 {
 
   .when {
     text-align: left;
+  }
+}
+
+/* Tablet: the cards stay beside the text, at their own size */
+@media (min-width: 700px) and (max-width: 899px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+    padding-right: 34px;
+  }
+
+  .cards {
+    margin-right: 0;
   }
 }
 </style>

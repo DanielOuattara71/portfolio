@@ -50,8 +50,9 @@ async function updateIndicator(animate = true) {
   const r = el.getBoundingClientRect()
   const prevReady = indicator.ready
   if (!animate) indicator.ready = false
-  indicator.x = r.left - cr.left
-  indicator.y = r.top - cr.top
+  // Positions start inside the border of the menu.
+  indicator.x = r.left - cr.left - container.clientLeft
+  indicator.y = r.top - cr.top - container.clientTop
   indicator.w = r.width
   indicator.h = r.height
   indicator.show = true
@@ -253,7 +254,8 @@ onBeforeUnmount(() => {
 .logo-text {
   min-width: 0;
   overflow: hidden;
-  padding: 6px 14px;
+  /* Letter spacing also follows the last letter: taken off the right side to centre the name. */
+  padding: 6px calc(14px - 0.3em) 6px 14px;
   border-radius: var(--radius-full);
   background: var(--surface-inverse);
   color: var(--ink-inverse);
@@ -389,6 +391,30 @@ onBeforeUnmount(() => {
   .menu-btn {
     display: grid;
     place-items: center;
+  }
+}
+
+/* Small phones: the name tightens instead of ending with "…" */
+@media (max-width: 389px) {
+  .row {
+    gap: 10px;
+  }
+
+  .logo {
+    gap: 8px;
+  }
+
+  .logo-text {
+    padding-inline: 11px calc(11px - 0.16em);
+    letter-spacing: 0.16em;
+  }
+}
+
+/* No room left: the ON mark stands alone, the name stays for screen readers. */
+@media (max-width: 349px) {
+  .logo-text {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 </style>

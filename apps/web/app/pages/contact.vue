@@ -315,6 +315,7 @@ form {
 
 .who legend {
   margin-bottom: 10px;
+  padding: 0;
   font: 600 15px/1.4 var(--font-body);
 }
 
@@ -367,16 +368,12 @@ textarea:focus {
 }
 
 [aria-invalid='true'] {
-  border-color: #b42318 !important;
+  border-color: var(--danger) !important;
 }
 
 .err {
   font: 500 14px/1.4 var(--font-body);
-  color: #b42318;
-}
-
-:root[data-theme='dark'] .err {
-  color: #ff8a80;
+  color: var(--danger);
 }
 
 .server {
@@ -389,7 +386,7 @@ textarea:focus {
   display: grid;
   gap: 8px;
   padding: 14px 16px;
-  border: 1px solid #b42318;
+  border: 1px solid var(--danger);
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
   color: var(--ink);
@@ -419,16 +416,8 @@ textarea:focus {
 }
 
 .summary a {
-  color: #b42318;
+  color: var(--danger);
   font-size: 14px;
-}
-
-:root[data-theme='dark'] .summary {
-  border-color: #ff8a80;
-}
-
-:root[data-theme='dark'] .summary a {
-  color: #ff8a80;
 }
 
 .types {
@@ -492,6 +481,9 @@ textarea:focus {
 }
 
 .side {
+  /* Stays in view beside the form */
+  position: sticky;
+  top: 100px;
   display: grid;
   gap: 12px;
 }
@@ -527,8 +519,8 @@ textarea:focus {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle, currentColor 1.5px, transparent 1.8px) 0 0 / 9px 9px;
-  -webkit-mask: linear-gradient(200deg, #000 5%, transparent 50%);
-  mask: linear-gradient(200deg, #000 5%, transparent 50%);
+  -webkit-mask: linear-gradient(225deg, #000 5%, transparent 50%);
+  mask: linear-gradient(225deg, #000 5%, transparent 50%);
 }
 
 .avail .lab {
@@ -557,6 +549,10 @@ textarea:focus {
 @media (max-width: 859px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
   }
 }
 

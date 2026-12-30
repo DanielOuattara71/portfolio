@@ -94,6 +94,24 @@ onBeforeUnmount(() => window.removeEventListener('resize', place))
   background: var(--ink);
 }
 
+/* Phones: all the choices fit on one line */
+@media (max-width: 479px) {
+  .chips {
+    gap: 0;
+  }
+
+  .chip {
+    padding-inline: clamp(7px, 2.2vw, 14px);
+  }
+}
+
+@media (max-width: 349px) {
+  .chip {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
+
 sup {
   margin-left: 2px;
   font-size: 12px;

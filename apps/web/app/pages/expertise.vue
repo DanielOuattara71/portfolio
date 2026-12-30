@@ -256,6 +256,7 @@ a.skill:hover {
 .fields {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-items: baseline;
   gap: 6px 16px;
   margin: auto 0 0;
   padding-top: 16px;

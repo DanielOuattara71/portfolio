@@ -72,7 +72,7 @@ const homeTitle = computed(() => blocks.value.introProfile?.homeTitle ?? t('home
 
 .levels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 24px 20px;
   margin: clamp(36px, 4.5vw, 64px) 0 0;
   padding: 0;
@@ -110,21 +110,37 @@ const homeTitle = computed(() => blocks.value.introProfile?.homeTitle ?? t('home
   }
 
   .levels li {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px 12px;
     padding: 14px 0;
     border-top: 1px solid var(--line);
   }
 
+  /* The name wraps; the level stays on one line, below the name when there is no room beside it. */
   .levels strong {
+    flex: 1 1 104px;
     font-size: 16px;
   }
+}
 
-  .levels :deep(.tag) {
-    max-width: 9.5rem;
-    text-align: center;
-    white-space: normal;
+/* Five in a row do not fit yet: three then two, never one alone */
+@media (min-width: 900px) and (max-width: 979px) {
+  .levels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tablet: the cards stay beside the text, at their own size */
+@media (min-width: 700px) and (max-width: 899px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+    padding-right: 34px;
+  }
+
+  .cards {
+    margin-right: 0;
   }
 }
 </style>

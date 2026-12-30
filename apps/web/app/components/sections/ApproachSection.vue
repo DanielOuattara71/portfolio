@@ -47,7 +47,8 @@ const apLead = computed(() => blocks.value.introApproach?.lead ?? null)
   position: absolute;
   top: 21px;
   left: 0;
-  right: 0;
+  /* Ends under the last number, in the middle of its 44px circle */
+  right: calc((100% - (var(--steps) - 1) * 24px) / var(--steps) - 22px);
   height: 3px;
   border-radius: var(--radius-full);
   background: var(--marker);
@@ -110,6 +111,11 @@ p {
     position: relative;
     min-height: 44px;
     padding-left: 66px;
+  }
+
+  /* Hides the end of the line, below the last number */
+  .timeline li:last-child {
+    background: var(--surface-raised);
   }
 
   .dot {
