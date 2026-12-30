@@ -7,5 +7,7 @@ import gsap from 'gsap'
  */
 export const LINE_START = 130
 export function openMasks(masks: Element[]) {
-  gsap.set(masks, { padding: '0.1em 0.08em 0.2em', margin: '-0.1em -0.08em -0.2em' })
+  // All the height is given back below: margins above and below would merge between two lines, and the
+  // title would shrink when the split is reverted.
+  gsap.set(masks, { padding: '0.1em 0.08em 0.2em', margin: '0 -0.08em -0.3em', position: 'relative', top: '-0.1em' })
 }
