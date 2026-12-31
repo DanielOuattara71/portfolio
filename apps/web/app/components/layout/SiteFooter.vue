@@ -90,7 +90,7 @@ watch(() => route.fullPath, () => nextTick(() => ScrollTrigger.refresh()))
         </div>
 
         <div class="legal">
-          <span>© {{ year }} · {{ footRole }} · {{ footModes }}</span>
+          <span>© {{ year }} · {{ site.name ? `${site.name} · ` : '' }}{{ footRole }} · {{ footModes }}</span>
           <span class="links">
             <NuxtLink :to="localePath('mentions-legales')">{{ t('footer.legal') }}</NuxtLink>
             <NuxtLink :to="localePath('confidentialite')">{{ t('footer.privacy') }}</NuxtLink>

@@ -12,12 +12,9 @@ export function usePageSeo(opts: {
   /** Extra schema.org nodes for this page (merged into one @graph). */
   jsonLd?: () => Record<string, unknown>[]
 }) {
-  const display = useDisplayName()
+  const withName = useFullTitle()
   const config = useRuntimeConfig()
-  const fullTitle = computed(() => {
-    const title = opts.title()
-    return title ? `${title} · ${display.value.text}` : display.value.text
-  })
+  const fullTitle = computed(() => withName(opts.title()))
   const ownImage = computed(() => opts.image?.() || null)
   const image = computed(() => ownImage.value || `${config.public.siteUrl.replace(/\/$/, '')}/og-image.png`)
 
@@ -30,7 +27,7 @@ export function usePageSeo(opts: {
     // Size of /og-image.png; a project image has its own size, which we do not announce.
     ogImageWidth: () => (ownImage.value ? undefined : 1200),
     ogImageHeight: () => (ownImage.value ? undefined : 630),
-    ogImageAlt: () => display.value.text,
+    ogImageAlt: () => withName(null),
     twitterTitle: () => fullTitle.value,
     twitterDescription: opts.description,
     twitterImage: () => image.value,

@@ -273,7 +273,8 @@ html[data-motion] .seen .signal {
     gap: 16px;
   }
 
-  .n3 .col {
+  .n3 .col,
+  .n4 .col {
     display: flex;
     justify-content: center;
     gap: 12px;
@@ -290,16 +291,22 @@ html[data-motion] .seen .signal {
     --size: 28px;
   }
 
-  .n4 .node {
-    width: 220px;
+  /* Alone on its row: name and detail on one line. Several on a row: detail under the name. */
+  .n4 .node:only-child {
+    width: 250px;
+    max-width: 100%;
   }
 
-  .n4 .txt {
+  .n4 .node:only-child .txt {
     display: flex;
     flex: 1;
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
+  }
+
+  .n4 .node:only-child b {
+    flex: none;
   }
 
   .auto.n3 .col {
@@ -343,10 +350,51 @@ html[data-motion] .seen .signal {
   }
 }
 
+/* Two nodes side by side on a phone: a little tighter, so they never touch the frame. */
+@container cover (max-width: 360px) {
+  .n3 .col {
+    gap: 8px;
+  }
+
+  .n3 .node {
+    gap: 8px;
+    padding-inline: 9px;
+  }
+}
+
+@container cover (max-width: 330px) {
+  .n3:not(.auto) {
+    font-size: 13px;
+  }
+
+  .n3:not(.auto) .node {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .n3 .node :deep(.ti) {
+    --size: 22px;
+  }
+}
+
 @container cover (max-width: 300px) {
+  /* Smallest phones: names first, logos only on the rows that have room. */
+  .n3 .node:not(:only-child) :deep(.ti) {
+    display: none;
+  }
+
   .n2 {
     gap: 16px;
     font-size: 13px;
+  }
+
+  .n2 .node {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .n2 .node :deep(.ti) {
+    --size: 24px;
   }
 
   .n3 {

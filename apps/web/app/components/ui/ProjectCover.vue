@@ -3,7 +3,8 @@ import type { Project } from '~/composables/useContent'
 
 /**
  * Cover of a project: its image from the admin or, without one, its flow diagram. Never an empty frame.
- * Used by the cards, the case study and "next project". The parent sets the size.
+ * Used by the cards, the case study and "next project". The parent sets the size; where the height is free,
+ * `--cover-ratio` gives it the shape of the image, so its sides are never cut.
  */
 const props = withDefaults(
   defineProps<{ project: Project; tone?: 'sand' | 'ink' | 'orange'; sizes?: string; eager?: boolean }>(),
@@ -15,7 +16,7 @@ const flow = computed(() => drawnFlow(props.project, lc.value) ?? autoFlow(props
 </script>
 
 <template>
-  <div class="frame" :class="project.cover ? ['image', { tall: project.coverTall }] : tone">
+  <div class="frame" :class="project.cover ? ['image', { tall: project.coverTall }] : tone" :style="project.coverRatio ? { '--cover-ratio': project.coverRatio } : undefined">
     <img
       v-if="project.cover"
       :src="project.cover"
@@ -35,6 +36,8 @@ const flow = computed(() => drawnFlow(props.project, lc.value) ?? autoFlow(props
   position: relative;
   container: cover / inline-size;
   display: grid;
+  /* Never wider than the frame, even with long names in the diagram */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
   border-radius: var(--radius-lg);

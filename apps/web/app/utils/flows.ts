@@ -41,12 +41,13 @@ const FLOWS: Record<string, FlowDef> = {
   'PRJ-01': {
     columns: [
       [
-        { id: 'a', name: { fr: 'Projets', en: 'Projects' } },
-        { id: 'b', name: { fr: 'Textes éditoriaux', en: 'Editorial content' } },
+        { id: 'a', name: { fr: 'Site public', en: 'Public site' }, sub: 'React', tech: 'react' },
+        { id: 'b', name: { fr: 'Administration', en: 'Admin area' }, sub: 'React', tech: 'react' },
       ],
-      [{ id: 'c', name: { fr: 'Site web', en: 'Website' } }],
+      [{ id: 'c', name: 'API', sub: 'Fastify', tech: 'fastify' }],
+      [{ id: 'd', name: { fr: 'Base de données', en: 'Database' }, sub: 'PostgreSQL', tech: 'postgresql' }],
     ],
-    links: [['a', 'c'], ['b', 'c']],
+    links: [['a', 'c'], ['b', 'c'], ['c', 'd']],
   },
   'PRJ-02': {
     columns: [
@@ -63,7 +64,7 @@ const FLOWS: Record<string, FlowDef> = {
     columns: [
       [
         { id: 'a', name: { fr: 'Interface web', en: 'Web interface' }, sub: 'Vue.js', tech: 'vue-js' },
-        { id: 'b', name: { fr: 'Application mobile', en: 'Mobile app' } },
+        { id: 'b', name: { fr: 'Application mobile', en: 'Mobile app' }, sub: 'Flutter', tech: 'flutter' },
       ],
       [{ id: 'c', name: { fr: 'API REST', en: 'REST API' }, sub: 'Node.js', tech: 'node-js' }],
     ],
@@ -88,6 +89,18 @@ const FLOWS: Record<string, FlowDef> = {
       [{ id: 'd', name: { fr: 'Base de données', en: 'Database' }, sub: 'PostgreSQL', tech: 'postgresql' }],
     ],
     links: [['a', 'c'], ['b', 'c'], ['c', 'd']],
+  },
+  'PRJ-07': {
+    columns: [
+      [{ id: 'a', name: { fr: 'Journaux', en: 'Logs' }, sub: { fr: '1,2 M de lignes', en: '1.2 M lines' } }],
+      [{ id: 'b', name: 'HDFS', sub: { fr: 'stockage réparti', en: 'distributed storage' }, tech: 'hadoop' }],
+      [
+        { id: 'c', name: { fr: 'Machine 1', en: 'Worker 1' }, sub: 'Python', tech: 'python' },
+        { id: 'd', name: { fr: 'Machine 2', en: 'Worker 2' }, sub: 'Python', tech: 'python' },
+      ],
+      [{ id: 'e', name: { fr: 'Résultats', en: 'Results' } }],
+    ],
+    links: [['a', 'b'], ['b', 'c'], ['b', 'd'], ['c', 'e'], ['d', 'e']],
   },
 }
 

@@ -164,6 +164,7 @@
       "title": "Vous avez un projet ? Contactez-nous",
       "accent": "projet",
       "text": "Choisissez ce qui correspond. Le formulaire de contact s'ouvrira avec ces éléments déjà remplis.",
+      "hiring": "Vous recrutez ? Parlons du poste",
       "label": "Types de projet",
       "none": "Aucune sélection",
       "selected": "{n} sélection · {list} | {n} sélections · {list}",
@@ -271,8 +272,51 @@
       "text": "Je ne reçois pas de messages pour le moment. Les informations utiles restent visibles ci-dessous."
     }
   },
-  "placeholder": {
-    "building": "Page en construction. Le contenu arrive aux prochaines étapes."
+  "legalDefaults": {
+    "legal": {
+      "publisher": {
+        "title": "Éditeur du site",
+        "text": "Ce site est édité par {name}, à titre personnel. Pour toute question, le formulaire de contact arrive directement à la personne qui le gère."
+      },
+      "host": {
+        "title": "Hébergeur",
+        "text": "Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis."
+      },
+      "rights": {
+        "title": "Contenus",
+        "text": "Les textes et visuels de ce site appartiennent à {name}, sauf mention contraire. Les noms et logos des technologies et des entreprises citées appartiennent à leurs propriétaires."
+      },
+      "credits": {
+        "title": "Crédits",
+        "text": "Police Poppins (Google Fonts). Logos des technologies : Simple Icons."
+      }
+    },
+    "privacy": {
+      "data": {
+        "title": "Ce qui est enregistré",
+        "text": "Quand vous envoyez le formulaire de contact : votre nom, votre email, votre message et, si vous les remplissez, l'entreprise, le poste, le type de projet et le délai. Votre adresse IP est aussi enregistrée avec un compteur d'envois, pour bloquer les abus."
+      },
+      "use": {
+        "title": "À quoi cela sert",
+        "text": "Uniquement à vous répondre. Vos informations ne sont ni vendues, ni partagées, ni utilisées pour de la publicité."
+      },
+      "where": {
+        "title": "Où elles sont stockées",
+        "text": "Dans une base de données hébergée par Neon au Brésil (São Paulo). Le site est hébergé par Vercel, qui traite les données techniques de connexion nécessaires à son fonctionnement."
+      },
+      "keep": {
+        "title": "Combien de temps",
+        "text": "Le temps d'échanger avec vous. Vous pouvez demander la suppression de votre message à tout moment."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "text": "Un seul cookie, qui retient votre langue pendant un an. Votre choix de thème et le brouillon de votre message restent dans votre navigateur. Aucun outil de statistiques ni de publicité."
+      },
+      "yours": {
+        "title": "Vos droits",
+        "text": "Vous pouvez demander à consulter, corriger ou supprimer vos informations, avec le formulaire de contact."
+      }
+    }
   },
   "notFound": {
     "title": "Page",
@@ -326,7 +370,8 @@
     "nextImage": "Image suivante",
     "zoom": "Agrandir : {alt}",
     "counter": "{n} sur {total}",
-    "close": "Fermer"
+    "close": "Fermer",
+    "figures": "Chiffres clés"
   },
   "ctx": {
     "client": "projet client",

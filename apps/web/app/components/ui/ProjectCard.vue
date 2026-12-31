@@ -213,7 +213,7 @@ const fields = computed(() => [
 
   .cover.image {
     min-height: 0;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: var(--cover-ratio, 16 / 10);
   }
 
   .body {

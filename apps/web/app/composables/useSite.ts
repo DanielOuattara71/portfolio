@@ -48,22 +48,35 @@ export function useSite() {
 }
 
 /**
- * Name shown in the logo, the hero headline and the footer signature.
- * Until the real name is set in the admin, the professional title is used instead
- * (a real fact, never an invented name).
+ * Brand of the site (ONDYX): logo, giant name, curtain and footer signature. The person's own name is
+ * `useSite().name`, from the admin: it is shown next to the brand and never replaces it.
  */
 export function useDisplayName() {
-  const site = useSite()
   const { t } = useI18n()
   return computed(() => {
-    const text = site.name ?? t('pages.home.title')
-    return {
-      text,
-      words: text.split(' ').filter(Boolean),
-      mark: site.initials ?? '/',
-      isFallback: !site.name,
-    }
+    const text = t('pages.home.title')
+    return { text, words: text.split(' ').filter(Boolean) }
   })
+}
+
+/** Professional title, from the published hero of the admin. */
+export function useJobTitle() {
+  const published = useState<PublishedContent | null>('published-content')
+  const lc = useLocaleCode()
+  return computed(() => published.value?.blocks.hero?.[lc.value].eyebrow.trim() || null)
+}
+
+/** "Projects · ONDYX" for a page; brand, then name and professional title for the home page (never "ONDYX · ONDYX"). */
+export function useFullTitle() {
+  const display = useDisplayName()
+  const site = useSite()
+  const job = useJobTitle()
+  return (title: string | null | undefined) => {
+    const brand = display.value.text
+    if (title && title !== brand) return `${title} · ${brand}`
+    const who = [site.name, job.value].filter((x) => x && x !== brand).join(', ')
+    return who ? `${brand} · ${who}` : brand
+  }
 }
 
 /** Review mode: show "to provide" placeholders and unconfirmed drafts (runtime config, off in production). */

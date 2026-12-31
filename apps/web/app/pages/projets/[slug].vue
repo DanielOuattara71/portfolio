@@ -69,6 +69,8 @@ const techs = computed(() => {
 })
 const hasRoles = computed(() => techs.value.some((x) => x.role))
 
+const results = computed(() => splitResults(c.value.results))
+
 const gallery = computed(() => {
   const spans = gallerySpans(c.value.gallery.map((g) => g.tall))
   return c.value.gallery.map((g, i) => ({ ...g, alt: g.alt || `${t('case.galleryAlt')} ${i + 1}`, span: spans[i]! }))
@@ -103,7 +105,7 @@ const tocSections = computed(() => {
   add('architecture', !!c.value.architectureNote || !!flow.value)
   add('tech', techs.value.length > 0)
   add('challenges', !!c.value.challenges?.length)
-  add('results', !!c.value.results?.length)
+  add('results', results.value.others.length > 0)
   add('gallery', gallery.value.length > 0)
   return items
 })
@@ -231,6 +233,12 @@ usePageSeo({
         </div>
       </div>
       <UiProjectCover class="cover" :project="project" tone="ink" sizes="92vw" eager />
+      <dl v-if="results.figures.length" v-reveal="'stagger'" class="figures" :aria-label="t('case.figures')">
+        <div v-for="(f, i) in results.figures" :key="i">
+          <dt>{{ f.text }}</dt>
+          <dd>{{ f.value }}</dd>
+        </div>
+      </dl>
     </header>
 
     <div class="wrap body" :class="{ alone: tocSections.length < 2 }">
@@ -292,10 +300,10 @@ usePageSeo({
           </ul>
         </section>
 
-        <section v-if="c.results?.length" id="results" data-toc>
+        <section v-if="results.others.length" id="results" data-toc>
           <h2>{{ t('case.results') }}</h2>
           <ul class="rows">
-            <li v-for="(r, i) in c.results" :key="i" v-reveal>{{ r }}</li>
+            <li v-for="(r, i) in results.others" :key="i" v-reveal>{{ r }}</li>
           </ul>
         </section>
 
@@ -398,6 +406,7 @@ usePageSeo({
   max-width: 44ch;
   font-size: clamp(18px, 1.9vw, 26px);
   line-height: 1.35;
+  text-wrap: balance;
   color: var(--ink-muted);
 }
 
@@ -426,14 +435,47 @@ usePageSeo({
   border-radius: var(--radius-2xl);
 }
 
+/* Shape of the image itself: shown whole, nothing cut. */
 .cover.image {
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--cover-ratio, 16 / 10);
 }
 
 .cover.tall {
   aspect-ratio: auto;
   height: clamp(420px, 46vw, 680px);
+}
+
+/* Key figures, right under the image. Flex, not a grid: a long one ("4.95 → 1.2 MB") takes the room it needs. */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px clamp(20px, 3vw, 44px);
+  margin: clamp(28px, 3.4vw, 48px) 0 0;
+}
+
+.figures div {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+}
+
+.figures dd {
+  margin: 0;
+  font: 800 clamp(36px, 3.4vw, 56px)/1 var(--font-display);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.figures dt {
+  max-width: 30ch;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 
 .body {
@@ -805,7 +847,7 @@ figcaption {
   .cover.image,
   .next-cover.image {
     min-height: 0;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: var(--cover-ratio, 16 / 10);
   }
 
   .cover.tall {

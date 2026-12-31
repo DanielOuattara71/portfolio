@@ -34,19 +34,17 @@ defineProps<{ label: string }>()
   inset: 0;
   border-radius: inherit;
   background: var(--success);
-  animation: ping 2.4s var(--ease-out) infinite;
+  opacity: 0;
+}
+
+/* Three pulses to catch the eye, then still. */
+html[data-motion] .dot::after {
+  animation: ping 2.4s var(--ease-out) 3;
 }
 
 @keyframes ping {
   0% { transform: scale(1); opacity: 0.45; }
   70%,
   100% { transform: scale(3); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot::after {
-    animation: none;
-    opacity: 0;
-  }
 }
 </style>

@@ -164,6 +164,7 @@
       "title": "Have a project? Get in touch",
       "accent": "project",
       "text": "Pick what fits. The contact form will open with these already filled in.",
+      "hiring": "Hiring? Let's talk about the role",
       "label": "Project types",
       "none": "Nothing selected",
       "selected": "{n} selected · {list} | {n} selected · {list}",
@@ -271,8 +272,51 @@
       "text": "I'm not taking messages at the moment. Useful information stays below."
     }
   },
-  "placeholder": {
-    "building": "Page under construction. Content arrives in the next steps."
+  "legalDefaults": {
+    "legal": {
+      "publisher": {
+        "title": "Publisher",
+        "text": "This site is published by {name}, in a personal capacity. For any question, the contact form goes straight to the person who runs it."
+      },
+      "host": {
+        "title": "Host",
+        "text": "Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, United States."
+      },
+      "rights": {
+        "title": "Content",
+        "text": "The texts and visuals on this site belong to {name}, unless stated otherwise. Names and logos of the technologies and companies mentioned belong to their owners."
+      },
+      "credits": {
+        "title": "Credits",
+        "text": "Poppins typeface (Google Fonts). Technology logos: Simple Icons."
+      }
+    },
+    "privacy": {
+      "data": {
+        "title": "What is stored",
+        "text": "When you send the contact form: your name, your email, your message and, if you fill them in, the company, the role, the project type and the timeline. Your IP address is also stored with a count of messages sent, to block abuse."
+      },
+      "use": {
+        "title": "What it is for",
+        "text": "Only to reply to you. Your information is never sold, shared or used for advertising."
+      },
+      "where": {
+        "title": "Where it is stored",
+        "text": "In a database hosted by Neon in Brazil (São Paulo). The site is hosted by Vercel, which processes the technical connection data it needs to run."
+      },
+      "keep": {
+        "title": "For how long",
+        "text": "For as long as we are in touch. You can ask for your message to be deleted at any time."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "text": "A single cookie, which remembers your language for one year. Your theme choice and the draft of your message stay in your browser. No statistics or advertising tools."
+      },
+      "yours": {
+        "title": "Your rights",
+        "text": "You can ask to see, correct or delete your information through the contact form."
+      }
+    }
   },
   "notFound": {
     "title": "Page",
@@ -326,7 +370,8 @@
     "nextImage": "Next image",
     "zoom": "Enlarge: {alt}",
     "counter": "{n} of {total}",
-    "close": "Close"
+    "close": "Close",
+    "figures": "Key figures"
   },
   "ctx": {
     "client": "client project",

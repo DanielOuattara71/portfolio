@@ -53,6 +53,7 @@ const target = computed(() =>
             </i18n-t>
           </h2>
           <p class="text">{{ band?.text ?? t('home.band.text') }}</p>
+          <NuxtLink class="hire" :to="localePath({ name: 'contact', query: { profile: 'recruiter' } })">{{ t('home.band.hiring') }} <span aria-hidden="true">→</span></NuxtLink>
         </div>
         <div v-reveal="'stagger'" class="tiles" role="group" :aria-label="t('home.band.label')">
           <button
@@ -103,6 +104,15 @@ h2 :deep(.acc) {
 .text {
   max-width: 42ch;
   margin-top: 18px;
+}
+
+.hire {
+  display: inline-block;
+  margin-top: 14px;
+  padding-block: 6px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .tiles {

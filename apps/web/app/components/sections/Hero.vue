@@ -9,6 +9,8 @@ const site = useSite()
 const content = useHomeContent()
 const display = useDisplayName()
 
+/** "Name · professional title", without repeating the brand above. */
+const who = computed(() => [site.name, content.value.eyebrow].filter((x) => x && x !== display.value.text).join(' · '))
 /** The dots are drawn for a single word about as long as ONDYX; other names stay solid. */
 const dots = computed(() => display.value.words.length === 1 && display.value.text.length >= 4 && display.value.text.length <= 7)
 /** Back button: the page comes back as it was, without playing its entrance again. */
@@ -23,8 +25,11 @@ const still = useNavKind().value === 'fade'
       </div>
       <div class="intro">
         <div>
-          <p v-if="content.eyebrow !== display.text" class="eyebrow">{{ content.eyebrow }}</p>
-          <h1 id="hero-title"><span v-if="site.name" class="sr-only">{{ site.name }}, </span>{{ content.lead }}</h1>
+          <div class="who">
+            <p v-if="who" class="eyebrow">{{ who }}</p>
+            <UiStatusPill v-if="site.available" :label="site.availability" />
+          </div>
+          <h1 id="hero-title">{{ content.lead }}</h1>
         </div>
         <div>
           <p class="value">
@@ -72,6 +77,13 @@ html[data-motion] .to-data {
   gap: 32px 64px;
   margin-top: clamp(36px, 5vw, 76px);
   padding-bottom: clamp(24px, 3.5vw, 56px);
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 
 .eyebrow {

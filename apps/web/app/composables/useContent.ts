@@ -60,10 +60,10 @@ function useTechTiles() {
   return computed(
     () =>
       new Map<string, TechTile>(
-        content.value.skills.map((s) => [
-          s.key,
-          { key: s.key, name: s.doc.name[lc.value], path: s.doc.ribbon?.path ?? null, bg: s.doc.ribbon?.bg ?? null, fg: s.doc.ribbon?.fg ?? null },
-        ]),
+        content.value.skills.map((s) => {
+          const logo = s.doc.ribbon?.path ? s.doc.ribbon : (TECH_LOGOS[s.key] ?? null)
+          return [s.key, { key: s.key, name: s.doc.name[lc.value], path: logo?.path ?? null, bg: logo?.bg ?? null, fg: logo?.fg ?? null }]
+        }),
       ),
   )
 }
@@ -72,7 +72,7 @@ function mediaImage(
   media: Record<string, PublicMedia>,
   id: string | null | undefined,
   lc: Locale,
-): { src: string; srcset: string; alt: string | null; tall: boolean } | null {
+): { src: string; srcset: string; alt: string | null; tall: boolean; ratio: number } | null {
   if (!id) return null
   const m = media[id]
   if (!m || m.kind !== 'image' || !m.variants.length) return null
@@ -84,6 +84,8 @@ function mediaImage(
     alt: m.alt[lc] ?? null,
     // Phone captures: shown whole instead of being cropped to their top.
     tall: picked.height > picked.width,
+    // Shape of the frame, within limits so a very wide or almost square image keeps a decent height.
+    ratio: Math.min(2, Math.max(1.4, picked.width / picked.height)),
   }
 }
 
@@ -114,6 +116,7 @@ function projectView(
     coverSrcset: cover?.srcset ?? null,
     coverAlt: cover?.alt ?? null,
     coverTall: cover?.tall ?? false,
+    coverRatio: cover && !cover.tall ? cover.ratio : null,
     coverId: d.coverId,
     links: d.links,
     featured: p.featured,

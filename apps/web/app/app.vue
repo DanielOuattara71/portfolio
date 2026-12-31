@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const site = useSite()
+const fullTitle = useFullTitle()
+const jobTitle = useJobTitle()
 const transition = usePageTransition()
 const route = useRoute()
 
@@ -27,11 +29,8 @@ useHead(() => ({
 }))
 
 useSeoMeta({
-  titleTemplate: (title) => {
-    if (site.name) return title ? `${title} · ${site.name}` : `${site.name} · ${t('pages.home.title')}`
-    return title ? `${title} · ${t('pages.home.title')}` : t('pages.home.title')
-  },
-  ogSiteName: () => site.name || t('pages.home.title'),
+  titleTemplate: (title) => fullTitle(title),
+  ogSiteName: () => t('pages.home.title'),
   ogType: 'website',
   twitterCard: 'summary_large_image',
   robots: 'index,follow',
@@ -42,14 +41,15 @@ const config = useRuntimeConfig()
 useHead(() => {
   const url = config.public.siteUrl.replace(/\/$/, '')
   const graph: Record<string, unknown>[] = [
-    { '@type': 'WebSite', '@id': `${url}/#website`, url, name: site.name ?? t('pages.home.title'), inLanguage: ['fr-FR', 'en-US'] },
+    { '@type': 'WebSite', '@id': `${url}/#website`, url, name: t('pages.home.title'), inLanguage: ['fr-FR', 'en-US'] },
   ]
   if (site.name) {
     graph.push({
       '@type': 'Person',
       '@id': `${url}/#person`,
       name: site.name,
-      jobTitle: t('pages.home.title'),
+      alternateName: t('pages.home.title'),
+      ...(jobTitle.value ? { jobTitle: jobTitle.value } : {}),
       url,
       ...(site.links.length ? { sameAs: site.links.map((l) => l.href) } : {}),
     })

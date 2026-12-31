@@ -274,7 +274,7 @@ usePageSeo({ title: () => blocks.value.seoContact?.title ?? t('pages.contact.tit
         </div>
         <div v-if="site.email" class="box is-inverse">
           <span class="lab">{{ t('contactPage.aside.email') }}</span>
-          <span class="em">{{ site.email }}</span>
+          <a class="em" :href="`mailto:${site.email}`">{{ site.email }}</a>
         </div>
         <div v-if="site.links.length || site.cvUrl" class="box is-inverse">
           <span class="lab">{{ t('contactPage.aside.links') }}</span>
